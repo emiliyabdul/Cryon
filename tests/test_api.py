@@ -3,9 +3,11 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
-from fastapi.testclient import TestClient
 
-from app.backend.main import create_app
+pytest.importorskip("fastapi", reason="demo app extras not installed: pip install -e \".[app]\"")
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.backend.main import create_app  # noqa: E402
 
 
 @pytest.fixture(scope="module")
