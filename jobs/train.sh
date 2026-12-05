@@ -11,6 +11,8 @@
 #SBATCH --mem=16G
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
+# Use only the CPUs Slurm gave this job; torch would otherwise start one thread per host core (28).
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4} MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}
 
 EXP=${1:?usage: sbatch jobs/train.sh <E1|E2|E4|E5> [models] [seeds]}
 MODELS=${2:-cnn lstm}

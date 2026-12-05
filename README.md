@@ -36,6 +36,9 @@ Mingachevir and Nakhchivan. `cryon.licsar` turns its interferograms into the sam
 Run in the JupyterLab terminal, from the repo root (`/data/teams/team20/<repo>`):
 
 ```bash
+# 0. every new terminal: the notebook has 1 CPU but sees 28, so cap the thread pools
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+
 # 1. install (once; the team venv is shared)
 pip install -e ".[geo,dev]"
 pip install torch --index-url https://download.pytorch.org/whl/cu128

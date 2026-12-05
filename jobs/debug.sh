@@ -4,8 +4,11 @@
 #SBATCH --job-name=cryon-debug
 #SBATCH --gres=gpu:1g.20gb:1
 #SBATCH --time=00:30:00
+#SBATCH --cpus-per-task=4
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
+# Use only the CPUs Slurm gave this job; torch would otherwise start one thread per host core (28).
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4} MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK:-4}
 
 nvidia-smi -L
 for m in cnn lstm; do
