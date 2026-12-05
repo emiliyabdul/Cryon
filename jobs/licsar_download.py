@@ -28,6 +28,15 @@ BASE = "https://gws-access.jasmin.ac.uk/public/nceo_geohazards/LiCSAR_products"
 META = ["{f}.geo.E.tif", "{f}.geo.N.tif", "{f}.geo.U.tif", "{f}.geo.hgt.tif",
         "{f}.geo.landmask.tif", "baselines", "metadata.txt"]
 EXTS = ("unw", "cc")
+TIFF_MAGIC = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
+
+
+def valid(path):
+    """Non-TIFF content under a .tif name (an HTML error or login page) is not valid."""
+    if not path.endswith(".tif"):
+        return True
+    with open(path, "rb") as fh:
+        return fh.read(4) in TIFF_MAGIC
 
 
 def fetch(url, tries=5):
@@ -48,7 +57,7 @@ def download(url, dest, tries=5):
         try:
             with urllib.request.urlopen(url, timeout=300) as r:
                 size = int(r.headers.get("Content-Length") or -1)
-                if os.path.exists(dest) and os.path.getsize(dest) == size:
+                if os.path.exists(dest) and os.path.getsize(dest) == size and valid(dest):
                     return 0
                 tmp = dest + ".part"
                 with open(tmp, "wb") as fh:
@@ -56,6 +65,9 @@ def download(url, dest, tries=5):
                         fh.write(chunk)
                 if size >= 0 and os.path.getsize(tmp) != size:
                     raise ConnectionError("short read")
+                if not valid(tmp):
+                    os.remove(tmp)
+                    raise ConnectionError("server returned a non-TIFF page")
                 os.replace(tmp, dest)
                 return size
         except urllib.error.HTTPError as e:

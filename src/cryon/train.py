@@ -183,7 +183,13 @@ def overfit_one_batch(cfg: dict, paths: Paths, device: str = "cpu", steps: int =
     X, y, m = X[:64], y[:64], m[:64]
     torch.manual_seed(cfg["seed"])
     model = build_model(cfg["model"]).to(device)
-    model.eval()  # no dropout: pure memorisation test
+    # No dropout (pure memorisation test), but stay in train mode: cuDNN LSTM backward refuses eval mode.
+    model.train()
+    for mod in model.modules():
+        if isinstance(mod, torch.nn.Dropout):
+            mod.p = 0.0
+        elif isinstance(mod, torch.nn.RNNBase):
+            mod.dropout = 0.0
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["train"]["lr"], weight_decay=0)
     for s in range(steps):
         loss = huber_masked(model(X), y, m, cfg["train"]["huber_delta"])

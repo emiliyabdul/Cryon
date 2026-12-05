@@ -31,15 +31,32 @@ from .io import RawArea
 PAIR = re.compile(r"^(\d{8})_(\d{8})$")
 
 
+TIFF_MAGIC = (b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")
+
+
+def is_tiff(path: Path) -> bool:
+    """True if path exists and starts with a TIFF/BigTIFF header (servers can return HTML pages)."""
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(4) in TIFF_MAGIC
+    except OSError:
+        return False
+
+
 def list_pairs(geoc: Path, start: str, end: str) -> list[str]:
-    """Pairs inside [start, end] whose unw and cc files are both present."""
-    out = []
+    """Pairs inside [start, end] whose unw and cc files are both present and are GeoTIFFs."""
+    out, bad = [], []
     for d in sorted(geoc.iterdir()):
         m = PAIR.match(d.name)
         if not m or m.group(1) < start or m.group(2) > end:
             continue
-        if (d / f"{d.name}.geo.unw.tif").exists() and (d / f"{d.name}.geo.cc.tif").exists():
-            out.append(d.name)
+        files = [d / f"{d.name}.geo.{ext}.tif" for ext in ("unw", "cc")]
+        if not all(f.exists() for f in files):
+            continue
+        (out if all(is_tiff(f) for f in files) else bad).append(d.name)
+    if bad:
+        print(f"skipping {len(bad)} pairs whose files are not GeoTIFFs (e.g. {bad[0]}); "
+              "rerun jobs/licsar_download.py to replace them", flush=True)
     return out
 
 

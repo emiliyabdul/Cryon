@@ -36,3 +36,12 @@ def test_unobserved_epoch_is_nan_and_gap_is_bridged():
     np.testing.assert_allclose(np.diff(d[0, :k]), 2.0, atol=1e-3)
     np.testing.assert_allclose(np.diff(d[0, k + 1:]), 2.0, atol=1e-3)
     np.testing.assert_allclose(d[0, -1], truth[0, -1], atol=0.5)
+
+
+def test_list_pairs_skips_non_tiff(tmp_path):
+    from cryon.licsar import list_pairs
+    for pair, head in [("20180101_20180113", b"II*\x00rest"), ("20180113_20180125", b"<html>error")]:
+        (tmp_path / pair).mkdir()
+        for ext in ("unw", "cc"):
+            (tmp_path / pair / f"{pair}.geo.{ext}.tif").write_bytes(head if ext == "unw" else b"II*\x00")
+    assert list_pairs(tmp_path, "20170101", "20221231") == ["20180101_20180113"]

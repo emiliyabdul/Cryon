@@ -44,7 +44,7 @@ pip install -e ".[geo,dev]"
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 pytest -q
 
-# 2. download, ~13 GB, resumable (rerun the same line after any stop)
+# 2. download, ~25 GB (670 JASMIN pairs, 64 workers ~2 h), resumable (rerun the same line after any stop)
 python3 jobs/licsar_download.py --speedtest
 nohup python3 jobs/licsar_download.py 174A_05018_131313 > logs/dl.log 2>&1 &
 tail -f logs/dl.log
