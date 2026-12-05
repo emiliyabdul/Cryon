@@ -113,3 +113,21 @@ def test_spatial_run_trains_and_reloads(tmp_path, cfg, area):
     assert ck["cfg"]["model"]["spatial"] and net.inner.lstm.input_size == 3
     res = evaluate_run("E1", "lstm_sp", 0, "val", paths)
     assert np.isfinite(res["mae"]).all()
+
+
+def test_residual_run_scores_untrained_state_and_never_ends_worse(tmp_path, cfg, area):
+    import json
+    from cryon.evaluate import evaluate_baselines
+    paths = _setup(tmp_path, cfg, area)
+    paths.metrics.mkdir(parents=True, exist_ok=True)
+    evaluate_baselines("A", paths)
+    c = run_cfg("e1", "cnn_res", 0, OV)
+    assert c["model"]["lr"] == 1e-4
+    state = train(c, paths)
+    h = state["history"]
+    assert h[0]["epoch"] == 0 and h[0]["train_loss"] is None
+    assert state["best"] <= h[0]["val_mae_mm"] + 1e-9
+    _, ck = load_checkpoint(paths.checkpoints / "E1_cnn_res_s0" / "best.pt")
+    assert ck["val_mae"] == state["best"]
+    base = json.loads((paths.metrics / "baselines_A.json").read_text())["families"]["mean"]["val_mae_main"]
+    np.testing.assert_allclose(h[0]["val_mae_mm"], base, rtol=1e-3)   # untrained = mean baseline

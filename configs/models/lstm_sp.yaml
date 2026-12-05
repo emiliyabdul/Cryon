@@ -5,3 +5,4 @@ dropout: 0.1
 name: lstm_sp
 spatial: true      # extra experiment: also reads the neighbour mean series (windows Xn, 1.5-6 km annulus)
 residual_k: auto   # and forecasts a correction on top of the mean baseline
+lr: 1.0e-4         # smaller steps away from the baseline start (chosen on validation)

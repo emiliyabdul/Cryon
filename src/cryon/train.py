@@ -125,7 +125,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
     ck_dir = paths.checkpoints / name
     ck_dir.mkdir(parents=True, exist_ok=True)
     tc, ft = cfg["train"], cfg["exp"].get("finetune") or {}
-    lr = ft.get("lr", tc["lr"])
+    lr = ft.get("lr", cfg["model"].get("lr", tc["lr"]))  # fine-tune lr > model lr (extra models) > train.yaml
     max_epochs = ft.get("max_epochs", tc["max_epochs"])
     seed = cfg["seed"]
 
@@ -158,6 +158,14 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
 
     meta = dict(cfg=cfg, scale=scale, area=cfg["exp"]["train_area"], n_train=len(Xtr))
     t_start, n, bs = time.time(), len(Xtr), tc["batch_size"]
+    if state["epoch"] == 0 and not state["history"] and cfg["model"].get("residual_k"):
+        # Residual models start equal to the mean baseline (or, in E4, to the E1 model): score that
+        # state as epoch 0, so training is kept only where it beats it on validation.
+        val_mae = masked_mae_mm(predict_mm(model, W.model_input(val, cfg["model"]), scale, device), val["y"], val["y_mask"])
+        state["best"] = val_mae
+        state["history"].append(dict(epoch=0, train_loss=None, val_mae_mm=val_mae))
+        _atomic_save(dict(model=model.state_dict(), epoch=0, val_mae=val_mae, **meta), ck_dir / "best.pt")
+        print(f"{name} epoch 0 (untrained) val_mae {val_mae:.3f} mm", flush=True)
     while state["epoch"] < max_epochs and not state["finished"]:
         epoch = state["epoch"]
         model.train()

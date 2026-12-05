@@ -4,3 +4,4 @@ hidden: 64
 dropout: 0.1
 name: lstm_res
 residual_k: auto   # extra experiment: mean of the last k inputs + learned correction; auto = k chosen for the mean baseline on the training area (val split)
+lr: 1.0e-4         # smaller steps away from the baseline start (chosen on validation)
