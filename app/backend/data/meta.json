@@ -1,0 +1,86 @@
+{
+ "synthetic": false,
+ "data_notice": null,
+ "disclaimer": "Screening and prioritisation only; not a substitute for GNSS, field inspection, engineering assessment or official hazard monitoring. Cryon does not predict earthquakes, eruptions or infrastructure failure.",
+ "attribution": "Interferograms: COMET-LiCSAR (contains modified Copernicus Sentinel-1 data analysed by COMET); time series inverted by Cryon. Non-commercial research use.",
+ "source": "licsar",
+ "los_note": "Values are along the satellite line of sight (LOS), not vertical, in mm relative to the first date. Positive = towards the satellite (uplift or westward motion on this ascending, east-looking track).",
+ "areas": {
+  "A": {
+   "name": "Ganja / Mingachevir / western Kura lowland",
+   "bbox": [
+    45.0,
+    40.3,
+    47.5,
+    41.2
+   ]
+  },
+  "B": {
+   "name": "Nakhchivan",
+   "bbox": [
+    44.8,
+    38.8,
+    46.2,
+    39.9
+   ]
+  }
+ },
+ "horizons": [
+  1,
+  2,
+  3,
+  8,
+  15
+ ],
+ "step_days": 12,
+ "window": 30,
+ "dates": {
+  "A": [
+   "2017-01-10",
+   "2022-12-22"
+  ],
+  "B": [
+   "2017-01-10",
+   "2022-12-22"
+  ]
+ },
+ "model": {
+  "type": "lstm",
+  "seed": 0,
+  "val_mae_mm": 7.034675121307373,
+  "trained_on": "A",
+  "scale_mm": 12.761613845825195,
+  "note": "Area B uses the model trained on A without fine-tuning."
+ },
+ "baseline": {
+  "A": {
+   "family": "mean",
+   "param": 12
+  },
+  "B": {
+   "family": "mean",
+   "param": 12
+  }
+ },
+ "band": {
+  "quantile": 0.9,
+  "mm_per_horizon": {
+   "A": [
+    16.112802505493164,
+    15.94615364074707,
+    15.98794174194336,
+    14.966011047363281,
+    10.91836929321289
+   ],
+   "B": [
+    17.260578155517578,
+    17.172122955322266,
+    17.224166870117188,
+    18.025699615478516,
+    8.888910293579102
+   ]
+  },
+  "source": "validation errors of this model, per area"
+ },
+ "backtest_label": "historical backtest"
+}

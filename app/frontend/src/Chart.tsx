@@ -24,21 +24,23 @@ export function Chart({ W, H, input, tooltip, showOrigin = true }: Props) {
     setHov(bd > 20 || !tooltip ? null : best);
   };
   const rows = hp && tooltip ? tooltip(c, hov!) : [];
+  // Replays the draw-in only when the series itself changes, not when the "now" marker moves during playback.
+  const drawKey = `${input.t.length}|${input.t[0]}|${input.y.length}|${input.y[input.y.length - 1]}|${input.fc?.origin ?? ""}`;
   return (
     <div onMouseMove={move} onMouseLeave={() => setHov(null)} style={{ position: "relative", height: H }}>
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+      <svg key={drawKey} className="chart-draw" width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         <path d={c.grid} fill="none" style={{ stroke: "var(--border)" }} />
         <path d={c.zero} fill="none" style={{ stroke: "var(--border-2)" }} />
         <path d={c.origin} fill="none" strokeDasharray="2 3" style={{ stroke: "var(--text-3)" }} />
         <path d={c.now} fill="none" strokeDasharray="2 3" style={{ stroke: "var(--text-3)" }} />
-        <path d={c.iqr} style={{ fill: "var(--sel-soft)" }} />
-        <path d={c.band} style={{ fill: "var(--fc-band)" }} />
-        <path d={c.obs} fill="none" strokeWidth={1.5} strokeLinejoin="round" style={{ stroke: "var(--obs)" }} />
-        <path d={c.filled} strokeWidth={1.2} style={{ fill: "var(--panel)", stroke: "var(--base)" }} />
-        <path d={c.base} fill="none" strokeWidth={1.5} strokeDasharray="1.5 3" strokeLinecap="round" style={{ stroke: "var(--base)" }} />
-        <path d={c.model} fill="none" strokeWidth={2} strokeDasharray={c.dash} style={{ stroke: "var(--fc)" }} />
-        <path d={c.dots} strokeWidth={1} style={{ fill: "var(--fc)", stroke: "var(--panel)" }} />
-        <path d={c.diam} strokeWidth={1} style={{ fill: "var(--obs)", stroke: "var(--panel)" }} />
+        <path className="late" d={c.iqr} style={{ fill: "var(--sel-soft)" }} />
+        <path className="late" d={c.band} style={{ fill: "var(--fc-band)" }} />
+        <path className="obs-line" pathLength={1} d={c.obs} fill="none" strokeWidth={1.5} strokeLinejoin="round" style={{ stroke: "var(--obs)" }} />
+        <path className="late" d={c.filled} strokeWidth={1.2} style={{ fill: "var(--panel)", stroke: "var(--base)" }} />
+        <path className="late" d={c.base} fill="none" strokeWidth={1.5} strokeDasharray="1.5 3" strokeLinecap="round" style={{ stroke: "var(--base)" }} />
+        <path className="late" d={c.model} fill="none" strokeWidth={2} strokeDasharray={c.dash} style={{ stroke: "var(--fc)" }} />
+        <path className="late" d={c.dots} strokeWidth={1} style={{ fill: "var(--fc)", stroke: "var(--panel)" }} />
+        <path className="late" d={c.diam} strokeWidth={1} style={{ fill: "var(--obs)", stroke: "var(--panel)" }} />
         {hp && <path d={`M${hp.x.toFixed(1)} ${c.mt}V${H - c.mb}`} fill="none" style={{ stroke: "var(--text-3)" }} />}
       </svg>
       {c.yt.map((t, i) => (
@@ -51,7 +53,7 @@ export function Chart({ W, H, input, tooltip, showOrigin = true }: Props) {
         <span style={{ position: "absolute", top: -4, left: c.ox, transform: "translateX(-100%)", paddingRight: 5, fontSize: 10, color: "var(--text-2)", whiteSpace: "nowrap" }}>origin {c.originDate}</span>
       )}
       {hp && rows.length > 0 && (
-        <div style={{ position: "absolute", top: 12, left: hp.x > W - 190 ? hp.x - 184 : hp.x + 10, width: 176, pointerEvents: "none", display: "flex", flexDirection: "column", gap: 3, padding: "8px 10px", borderRadius: 10, background: "var(--panel)", boxShadow: "var(--lift)", fontSize: 11, zIndex: 2 }}>
+        <div className="anim-fade" style={{ position: "absolute", top: 12, left: hp.x > W - 190 ? hp.x - 184 : hp.x + 10, width: 176, pointerEvents: "none", display: "flex", flexDirection: "column", gap: 3, padding: "8px 10px", borderRadius: 10, background: "var(--panel)", boxShadow: "var(--lift)", fontSize: 11, zIndex: 2 }}>
           <span style={{ fontWeight: 600, fontSize: 12 }}>{iso(hp.t)}</span>
           {rows.map((r, i) => (
             <span key={i} style={{ display: "flex", justifyContent: "space-between", gap: 8, color: "var(--text-2)" }}>

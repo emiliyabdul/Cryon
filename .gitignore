@@ -10,6 +10,10 @@ logs/*
 *.tif
 app/backend/data/*
 !app/backend/data/.gitkeep
+# the demo export is committed so Render can build the app from git (about 26 MB, derived LiCSAR products)
+!app/backend/data/meta.json
+!app/backend/data/*.parquet
+!app/backend/data/series_*.npz
 
 # secrets / environment
 team20/

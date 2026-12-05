@@ -3,7 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { colorExpr, QOP, type Theme } from "./lib/colors";
-import { circlePolygon, PAD } from "./lib/util";
+import { circlePolygon, PAD, reducedMotion } from "./lib/util";
 import type { Pixels } from "./types";
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -182,7 +182,24 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView(p, ref) {
     if (!ready) return;
     const i = p.selId === null || !p.pixels ? -1 : p.pixels.id.indexOf(p.selId);
     const pt: GeoJSON.FeatureCollection = i < 0 ? EMPTY : { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Point", coordinates: [p.pixels!.lon[i], p.pixels!.lat[i]] }, properties: {} }] };
-    (map.current!.getSource("sel") as maplibregl.GeoJSONSource).setData(pt);
+    const m = map.current!;
+    (m.getSource("sel") as maplibregl.GeoJSONSource).setData(pt);
+    if (i < 0 || reducedMotion()) return;
+    // The ring lands on the picked pixel: it starts wide and settles at its normal 11 px.
+    let raf = 0;
+    const t0 = performance.now(), dur = 380;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), r = 24 - 13 * e;
+      m.setPaintProperty("sel", "circle-radius", r);
+      m.setPaintProperty("sel-halo", "circle-radius", r);
+      raf = k < 1 ? requestAnimationFrame(step) : 0;
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      try { m.setPaintProperty("sel", "circle-radius", 11); m.setPaintProperty("sel-halo", "circle-radius", 11); } catch { /* map already removed */ }
+    };
   }, [ready, p.selId, p.pixels]);
 
   useEffect(() => { if (ready) fit(); }, [ready, p.fitKey]);

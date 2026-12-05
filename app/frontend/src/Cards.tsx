@@ -152,9 +152,10 @@ export function PixelCard({ d, tab, setTab, hotspotOf, period, modelLabel, band,
           <span style={{ fontSize: 28, fontWeight: 600, letterSpacing: "-0.03em", color: vcol(d.velocity_mm_yr) }}>{fmtV(d.velocity_mm_yr)}<span style={{ marginLeft: 4, fontSize: 12, fontWeight: 400, letterSpacing: 0, color: "var(--text-3)" }}>mm/yr LOS</span></span>
           <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--text-2)" }}><Q3 q={d.quality_flag} />{d.quality_flag} quality</span>
         </div>
-        <div role="tablist" style={{ display: "flex", padding: 3, borderRadius: 999, background: "var(--hover)" }}>
+        <div role="tablist" className="seg" style={{ padding: 3, borderRadius: 999, background: "var(--hover)" }}>
+          <span className="seg-pill" aria-hidden style={{ width: "calc(50% - 3px)", background: "var(--panel)", boxShadow: "0 1px 2px rgba(0,0,0,0.1)", transform: tab === "forecast" ? "translateX(100%)" : "none" }} />
           {(["backtest", "forecast"] as const).map((k) => (
-            <button key={k} role="tab" aria-selected={tab === k} className="btn" onClick={() => setTab(k)} style={{ flex: 1, height: 28, borderRadius: 999, fontWeight: 500, background: tab === k ? "var(--panel)" : "transparent", color: tab === k ? "var(--text)" : "var(--text-2)", boxShadow: tab === k ? "0 1px 2px rgba(0,0,0,0.1)" : "none" }}>
+            <button key={k} role="tab" aria-selected={tab === k} className="btn" onClick={() => setTab(k)} style={{ flex: 1, height: 28, borderRadius: 999, fontWeight: 500, color: tab === k ? "var(--text)" : "var(--text-2)" }}>
               {k === "backtest" ? "Historical backtest" : "Forecast"}
             </button>
           ))}

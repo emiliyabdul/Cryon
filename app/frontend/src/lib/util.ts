@@ -41,3 +41,6 @@ export function circlePolygon(lon: number, lat: number, rKm: number, n = 64): [n
   }
   return out;
 }
+
+/** True when the user asked the OS for less motion. */
+export const reducedMotion = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

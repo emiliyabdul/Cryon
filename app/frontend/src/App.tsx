@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { api } from "./api";
 import { AreaCard, HotspotCard, HotspotsList, Icon, OverviewCard, PixelCard, Q3, RankingCard } from "./Cards";
 import { MapView, type HotRing, type MapHandle } from "./MapView";
 import { CUM_DIV, DAY, fmtV, GRAD, iso, toT, vColor, type Theme } from "./lib/colors";
-import { gridSpacingDeg } from "./lib/util";
+import { gridSpacingDeg, reducedMotion } from "./lib/util";
 import type { AreaResult, Hotspot, Meta, PixelDetail, Pixels, RankRow } from "./types";
 
 type Page = "map" | "hotspots" | "areas";
@@ -46,6 +47,12 @@ export default function App() {
   const map = useRef<MapHandle>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fail = (e: unknown) => setError(String(e));
+  /** Theme change as one crossfade of the whole page (View Transitions), instant where unsupported or reduced motion. */
+  const switchTheme = (next: Theme) => {
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    if (!doc.startViewTransition || reducedMotion()) return setTheme(next);
+    doc.startViewTransition(() => flushSync(() => setTheme(next)));
+  };
 
   useEffect(() => { api.meta().then((m) => { setMeta(m); setBanner(m.synthetic); }).catch(fail); }, []);
   useEffect(() => {
@@ -178,7 +185,7 @@ export default function App() {
       { icon: "polyline", label: "Draw an area", right: "measure statistics", run: startDraw },
       { icon: "play_circle", label: "Play displacement timeline", right: "", run: () => { setPalette(false); play(); } },
       { icon: "swap_horiz", label: "Switch to Area " + other, right: meta.places[other].name, run: () => setArea(other) },
-      { icon: theme === "dark" ? "light_mode" : "dark_mode", label: theme === "dark" ? "Use light theme" : "Use dark theme", right: "", run: () => { setTheme(theme === "dark" ? "light" : "dark"); setPalette(false); } },
+      { icon: theme === "dark" ? "light_mode" : "dark_mode", label: theme === "dark" ? "Use light theme" : "Use dark theme", right: "", run: () => { setPalette(false); switchTheme(theme === "dark" ? "light" : "dark"); } },
       { icon: "filter_alt", label: reliableOnly ? "Show all pixels" : "Show reliable pixels only", right: "", run: () => { setReliableOnly(!reliableOnly); setPalette(false); } },
     ].filter((x) => !qq || x.label.toLowerCase().includes(qq));
     if (acts.length) groups.push({ title: "Actions", items: acts });
@@ -216,7 +223,8 @@ export default function App() {
     { v: fmtV(fastest), l: "fastest", c: fastest < 0 ? "var(--neg)" : "var(--pos)" }, { v: String(hs.length), l: "hotspots" },
   ];
   const navItems: [Page, string, string, string][] = [["map", "map", "Map", ""], ["hotspots", "bubble_chart", "Hotspots", String(hs.length)], ["areas", "polyline", "Area analysis", ""]];
-  const themeBtn = <button className="btn hv" aria-label="Toggle theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} style={iconBtn}><Icon n={theme === "dark" ? "light_mode" : "dark_mode"} s={19} /></button>;
+  const themeBtn = <button className="btn hv" aria-label="Toggle theme" onClick={() => switchTheme(theme === "dark" ? "light" : "dark")} style={iconBtn}><Icon n={theme === "dark" ? "light_mode" : "dark_mode"} s={19} /></button>;
+  const cardKey = `${area}|${page}|${page === "hotspots" ? hsKey ?? "list" : ""}|${page === "map" && detail && sel !== null ? detail.pixel_id : ""}`;
   const rightCard = (() => {
     if (!px) return null;
     if (page === "hotspots") {
@@ -246,7 +254,7 @@ export default function App() {
       </div>
 
       {meta.synthetic && banner && (
-        <div role="status" style={{ position: "absolute", left: "50%", top: 12, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 8, height: 30, padding: "0 6px 0 12px", borderRadius: 999, background: "var(--panel)", boxShadow: "var(--shadow)", fontSize: 12, whiteSpace: "nowrap", zIndex: 3 }}>
+        <div role="status" className="anim-drop-c" style={{ position: "absolute", left: "50%", top: 12, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 8, height: 30, padding: "0 6px 0 12px", borderRadius: 999, background: "var(--panel)", boxShadow: "var(--shadow)", fontSize: 12, whiteSpace: "nowrap", zIndex: 3 }}>
           <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#f59e0b" }} />
           <span><strong style={{ fontWeight: 600 }}>SYNTHETIC DATA:</strong> generated for pipeline testing, not real ground motion.</span>
           <button className="btn hv" onClick={() => setBanner(false)} aria-label="Hide synthetic data notice" style={{ width: 22, height: 22, borderRadius: "50%", color: "var(--text-3)" }}><Icon n="close" s={16} /></button>
@@ -261,7 +269,7 @@ export default function App() {
       </div>
 
       {navOpen && (
-        <div style={{ position: "absolute", left: 12, top: 46, bottom: 24, width: 216, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="anim-side" style={{ position: "absolute", left: 12, top: 46, bottom: 24, width: 216, display: "flex", flexDirection: "column", gap: 12 }}>
           <nav aria-label="Main" style={{ flex: "none", display: "flex", flexDirection: "column", gap: 14, padding: 10, borderRadius: 14, background: "var(--panel)", boxShadow: "var(--shadow)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
               <button className="btn" onClick={focusSearch} style={{ flex: 1, minWidth: 0, justifyContent: "flex-start", gap: 8, height: 30, padding: "0 8px", borderRadius: 8, background: "var(--panel-2)", color: "var(--text-3)", textAlign: "left" }}><Icon n="search" s={17} /><span style={{ flex: 1 }}>Search</span><span style={{ fontSize: 11 }}>⌘K</span></button>
@@ -293,7 +301,7 @@ export default function App() {
               <span style={{ padding: "0 8px 4px", fontSize: 11, color: "var(--text-3)" }}>Filters</span>
               <button role="switch" aria-checked={reliableOnly} className="btn hv" onClick={() => setReliableOnly(!reliableOnly)} style={{ justifyContent: "flex-start", gap: 9, height: 30, padding: "0 8px", borderRadius: 8, textAlign: "left" }}>
                 <span style={{ flex: 1 }}>Reliable pixels only</span>
-                <span style={{ position: "relative", width: 26, height: 15, borderRadius: 8, background: reliableOnly ? "var(--sel)" : "var(--border-2)" }}><span style={{ position: "absolute", top: 2, left: reliableOnly ? 13 : 2, width: 11, height: 11, borderRadius: "50%", background: "#fff", transition: "left .12s" }} /></span>
+                <span style={{ position: "relative", width: 26, height: 15, borderRadius: 8, background: reliableOnly ? "var(--sel)" : "var(--border-2)", transition: "background-color .16s" }}><span style={{ position: "absolute", top: 2, left: reliableOnly ? 13 : 2, width: 11, height: 11, borderRadius: "50%", background: "#fff", transition: "left .12s" }} /></span>
               </button>
             </div>
             <div style={{ height: 1, background: "var(--border)" }} />
@@ -319,16 +327,17 @@ export default function App() {
                 </div>
               ))}
             </div>
-            <div role="radiogroup" aria-label="Map layer" style={{ display: "flex", height: 36, alignItems: "center", padding: 3, borderRadius: 999, ...glass }}>
+            <div role="radiogroup" aria-label="Map layer" className="seg" style={{ height: 36, alignItems: "center", padding: 3, borderRadius: 999, ...glass }}>
+              <span className="seg-pill" aria-hidden style={{ width: 96, background: "var(--accent)", transform: `translateX(${cumMode ? 96 : 0}px)` }} />
               {(["velocity", "cumulative"] as const).map((k) => (
                 <button key={k} role="radio" aria-checked={mode === k} className="btn" onClick={() => { if (k === "velocity") setPlaying(false); setMode(k); }}
-                  style={{ height: 30, padding: "0 12px", borderRadius: 999, fontWeight: 500, background: mode === k ? "var(--accent)" : "transparent", color: mode === k ? "var(--accent-ink)" : "var(--text-2)" }}>{k === "velocity" ? "Velocity" : "Cumulative"}</button>
+                  style={{ width: 96, height: 30, borderRadius: 999, fontWeight: 500, color: mode === k ? "var(--accent-ink)" : "var(--text-2)" }}>{k === "velocity" ? "Velocity" : "Cumulative"}</button>
               ))}
             </div>
           </div>
         )}
         {drawPts && (
-          <div style={{ position: "absolute", left: "50%", top: 16, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 12, height: 38, padding: "0 6px 0 14px", borderRadius: 999, background: "var(--accent)", color: "var(--accent-ink)", boxShadow: "var(--shadow)", whiteSpace: "nowrap", zIndex: 2 }}>
+          <div className="anim-drop-c" style={{ position: "absolute", left: "50%", top: 16, transform: "translateX(-50%)", display: "flex", alignItems: "center", gap: 12, height: 38, padding: "0 6px 0 14px", borderRadius: 999, background: "var(--accent)", color: "var(--accent-ink)", boxShadow: "var(--shadow)", whiteSpace: "nowrap", zIndex: 2 }}>
             <span>Click to add points · click the first point to close</span>
             <button className="btn" onClick={() => setDrawPts(null)} style={{ height: 28, padding: "0 12px", borderRadius: 999, background: "rgba(127,127,127,0.3)", color: "var(--accent-ink)" }}>Cancel</button>
           </div>
@@ -345,11 +354,11 @@ export default function App() {
           <div style={{ height: 6, borderRadius: 3, background: GRAD[theme] }} />
           <div style={{ display: "flex", justifyContent: "space-between" }}><span>{cumMode ? `−${30 * CUM_DIV}` : "−30"}</span><span>0</span><span>{cumMode ? `+${30 * CUM_DIV}` : "+30"}</span></div>
         </div>
-        {!px && <div role="status" style={{ position: "absolute", left: "50%", top: "45%", transform: "translate(-50%,-50%)", padding: "12px 18px", borderRadius: 999, background: "var(--panel)", boxShadow: "var(--shadow)", color: "var(--text-2)", zIndex: 2 }}>Loading pixels for Area {area}…</div>}
+        {!px && <div role="status" className="anim-fade" style={{ position: "absolute", left: "50%", top: "45%", transform: "translate(-50%,-50%)", padding: "12px 18px", borderRadius: 999, background: "var(--panel)", boxShadow: "var(--shadow)", color: "var(--text-2)", zIndex: 2 }}>Loading pixels for Area {area}…</div>}
         <span style={{ position: "absolute", right: 20, bottom: 12, fontSize: 10, color: "var(--text-3)", zIndex: 2 }}>Basemap: Esri, HERE, Garmin, © OpenStreetMap contributors</span>
 
         {hover && !drawPts && tipPx !== undefined && px && (
-          <div style={{ position: "absolute", left: hover.x + 14, top: Math.max(8, hover.y - 70), pointerEvents: "none", display: "flex", flexDirection: "column", gap: 2, padding: "8px 10px", borderRadius: 10, background: "var(--panel)", boxShadow: "var(--shadow)", fontSize: 12, whiteSpace: "nowrap", zIndex: 4 }}>
+          <div className="anim-fade" style={{ position: "absolute", left: hover.x + 14, top: Math.max(8, hover.y - 70), pointerEvents: "none", display: "flex", flexDirection: "column", gap: 2, padding: "8px 10px", borderRadius: 10, background: "var(--panel)", boxShadow: "var(--shadow)", fontSize: 12, whiteSpace: "nowrap", zIndex: 4 }}>
             <span style={{ fontWeight: 600 }}>Pixel {area}/{hover.id}</span>
             <span style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--text-2)" }}><span style={{ width: 8, height: 8, borderRadius: "50%", background: vColor(px.v[tipPx], theme) }} />{fmtV(px.v[tipPx])} mm/yr{cumMode && cum ? ` · ${fmtV(cum.data[tipPx * cum.cols + Math.min(epIdx, cum.cols - 1)] / 10)} mm by ${iso(epochT)}` : ""}</span>
             <span style={{ color: "var(--text-3)", display: "flex", alignItems: "center", gap: 6 }}><Q3 q={px.quality[tipPx]} h={9} />{px.quality[tipPx]} quality{px.reliable[tipPx] ? " · reliable" : ""}</span>
@@ -376,17 +385,19 @@ export default function App() {
           <div ref={track} onPointerDown={(e) => { setPlaying(false); dragging.current = true; e.currentTarget.setPointerCapture(e.pointerId); scrub(e); }} onPointerMove={(e) => dragging.current && scrub(e)} onPointerUp={() => (dragging.current = false)}
             style={{ position: "relative", height: 14, cursor: "pointer", touchAction: "none" }}>
             <div style={{ position: "absolute", left: 0, right: 0, top: 5, height: 4, borderRadius: 2, background: "var(--active)" }} />
-            <div style={{ position: "absolute", left: 0, width: `${(epIdx / Math.max(1, n - 1)) * 100}%`, top: 5, height: 4, borderRadius: 2, background: "var(--text)" }} />
-            <div style={{ position: "absolute", left: `${(epIdx / Math.max(1, n - 1)) * 100}%`, top: 0, width: 14, height: 14, transform: "translateX(-50%)", borderRadius: "50%", background: "var(--panel)", border: "2px solid var(--text)" }} />
+            <div className={playing ? "tl-smooth" : undefined} style={{ position: "absolute", left: 0, width: `${(epIdx / Math.max(1, n - 1)) * 100}%`, top: 5, height: 4, borderRadius: 2, background: "var(--text)" }} />
+            <div className={playing ? "tl-smooth" : undefined} style={{ position: "absolute", left: `${(epIdx / Math.max(1, n - 1)) * 100}%`, top: 0, width: 14, height: 14, transform: "translateX(-50%)", borderRadius: "50%", background: "var(--panel)", border: "2px solid var(--text)" }} />
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: "var(--text-3)" }}><span>{ep.start}</span><span>{ep.end}</span></div>
         </div>
       </div>
 
-      <div style={{ position: "absolute", right: 24, top: 188, bottom: 92, width: 344, display: "flex", flexDirection: "column", pointerEvents: "none" }}>{rightCard}</div>
+      <div style={{ position: "absolute", right: 24, top: 188, bottom: 92, width: 344, display: "flex", flexDirection: "column", pointerEvents: "none" }}>
+        <div key={cardKey} className="anim-card" style={{ display: "flex", flexDirection: "column", minHeight: 0, maxHeight: "100%" }}>{rightCard}</div>
+      </div>
 
       {palette && (
-        <div style={{ position: "absolute", right: 24, bottom: 80, width: 344, maxHeight: 440, overflow: "auto", display: "flex", flexDirection: "column", padding: 6, borderRadius: 18, background: "var(--panel)", boxShadow: "var(--lift)", zIndex: 5 }}>
+        <div className="anim-pop" style={{ position: "absolute", right: 24, bottom: 80, width: 344, maxHeight: 440, overflow: "auto", display: "flex", flexDirection: "column", padding: 6, borderRadius: 18, background: "var(--panel)", boxShadow: "var(--lift)", zIndex: 5 }}>
           {(() => {
             let gi = 0;
             return palItems.map((g) => (
