@@ -1,0 +1,174 @@
+{
+ "run": "E4_lstm_sp_s0",
+ "seed": 0,
+ "scale": 12.761613845825195,
+ "n_train": 81493,
+ "n_val": 6290,
+ "best_val_mae_mm": 7.058817386627197,
+ "epochs": 13,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 7.375927925109863
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.20743120301880522,
+   "val_mae_mm": 7.359926700592041
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.20311515292913268,
+   "val_mae_mm": 7.211437702178955
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.18531796465395547,
+   "val_mae_mm": 7.099173069000244
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.18169670170649949,
+   "val_mae_mm": 7.065723419189453
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.1808044976815341,
+   "val_mae_mm": 7.079641342163086
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.18007587424423072,
+   "val_mae_mm": 7.0755486488342285
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.17961180032911614,
+   "val_mae_mm": 7.080630302429199
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.1792449393807776,
+   "val_mae_mm": 7.058817386627197
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.17891394708478348,
+   "val_mae_mm": 7.086769104003906
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.17854439757387025,
+   "val_mae_mm": 7.103595733642578
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.17832621187492792,
+   "val_mae_mm": 7.081664085388184
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.17799427209891305,
+   "val_mae_mm": 7.080104351043701
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.17770770171008607,
+   "val_mae_mm": 7.09754753112793
+  }
+ ],
+ "seconds": 6.7,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_sp",
+   "spatial": true,
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E4",
+   "question": "Does a little local data help?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": "E1",
+   "finetune": {
+    "frac": 0.1,
+    "lr": 0.0001,
+    "max_epochs": 30,
+    "fit_time_frac": 0.85
+   }
+  },
+  "seed": 0,
+  "name": "E4_lstm_sp_s0"
+ }
+}

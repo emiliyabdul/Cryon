@@ -1,0 +1,127 @@
+{
+ "run": "E2_lstm_s0",
+ "seed": 0,
+ "scale": 11.399399757385254,
+ "n_train": 1027251,
+ "n_val": 41825,
+ "best_val_mae_mm": 7.189428806304932,
+ "epochs": 7,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.21378584667601025,
+   "val_mae_mm": 7.205378532409668
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2065739147884657,
+   "val_mae_mm": 7.189428806304932
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.1999341936554951,
+   "val_mae_mm": 7.214590549468994
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.18981841334585137,
+   "val_mae_mm": 7.330411911010742
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.17837094977480197,
+   "val_mae_mm": 7.540886878967285
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.16631706301911606,
+   "val_mae_mm": 7.72410249710083
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.1557205901252712,
+   "val_mae_mm": 7.864040374755859
+  }
+ ],
+ "seconds": 41.1,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1
+  },
+  "exp": {
+   "id": "E2",
+   "question": "Can the model learn B?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null
+  },
+  "seed": 0,
+  "name": "E2_lstm_s0"
+ }
+}
