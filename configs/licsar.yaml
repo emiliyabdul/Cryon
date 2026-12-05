@@ -10,6 +10,8 @@ min_coherence: 0.3      # a 100 m sample is used only if cc >= this
 min_valid_frac: 0.5     # a multilooked cell needs this share of valid samples
 min_ifg_frac: 0.5       # a pixel needs valid data in this share of interferograms
 min_land_frac: 0.5      # below this share of land the cell counts as water
+remove_ramp: true       # subtract a plane per interferogram (orbit errors, long-wavelength atmosphere)
+tropo_height: true      # subtract a phase-vs-height fit per interferogram (stratified troposphere; GEOC/<frame>.geo.hgt.tif)
 wavelength_m: 0.05546576   # Sentinel-1 C-band
 nsbas_gamma: 1.0e-4     # weight of the linear-trend constraint that bridges network gaps
 chunk: 2000             # pixels solved together

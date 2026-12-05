@@ -45,3 +45,24 @@ def test_list_pairs_skips_non_tiff(tmp_path):
         for ext in ("unw", "cc"):
             (tmp_path / pair / f"{pair}.geo.{ext}.tif").write_bytes(head if ext == "unw" else b"II*\x00")
     assert list_pairs(tmp_path, "20170101", "20221231") == ["20180101_20180113"]
+
+
+def test_remove_fit_removes_ramp_and_height_but_keeps_local_signal():
+    from cryon.licsar import _design, remove_fit
+    rng = np.random.default_rng(1)
+    lon, lat = rng.uniform(45, 47, 4000), rng.uniform(40, 41, 4000)
+    hgt = rng.uniform(0, 2000, 4000)
+    local = np.zeros(4000)
+    local[:100] = -30.0  # a subsidence bowl in 2.5 % of cells
+    v = 5 * (lon - 46) - 8 * (lat - 40.5) + 6 * hgt / 1000 + local + rng.normal(0, 1, 4000)
+    G = _design(lon, lat, hgt, {"remove_ramp": True, "tropo_height": True})
+    out = remove_fit(v, G)
+    out -= np.median(out)
+    assert np.std(out[100:]) < 1.2                     # ramp and height term gone
+    np.testing.assert_allclose(out[:100].mean(), -30, atol=1.5)  # local signal kept
+
+
+def test_design_is_none_when_switched_off():
+    from cryon.licsar import _design
+    x = np.arange(10.0)
+    assert _design(x, x, x, {}) is None

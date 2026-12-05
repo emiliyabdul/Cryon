@@ -10,7 +10,9 @@ reads, plus data/raw/licsar_manifest.json.
 
 Per area: clip to the bbox, mask samples with low coherence, multilook to about
 500 m, convert phase to LOS mm (positive = towards the satellite, LiCSBAS sign),
-remove each interferogram's area median (spatial reference), then solve each
+remove each interferogram's area median (spatial reference), optionally remove a
+per-interferogram plane (`remove_ramp`) and a phase-vs-height term (`tropo_height`,
+stratified troposphere) fitted on that interferogram alone, then solve each
 pixel's displacement at every epoch by least squares over all its valid
 interferograms. A weak linear-trend constraint (NSBAS, weight `nsbas_gamma`)
 bridges gaps in the network; epochs that no valid interferogram touches are NaN.
@@ -70,6 +72,39 @@ def _blocks(a: np.ndarray, ml: int) -> np.ndarray:
     return a.reshape(h // ml, ml, w // ml, ml)
 
 
+def _design(lon: np.ndarray, lat: np.ndarray, hgt: np.ndarray | None, cfg: dict) -> np.ndarray | None:
+    """Columns fitted per interferogram: offset, plus a plane (ramp) and/or height (stratified troposphere)."""
+    cols = []
+    if cfg.get("remove_ramp"):
+        cols += [lon - lon.mean(), lat - lat.mean()]
+    if cfg.get("tropo_height") and hgt is not None:
+        h = np.where(np.isfinite(hgt), hgt, np.nanmedian(hgt))
+        cols.append((h - h.mean()) / 1000.0)  # km
+    if not cols:
+        return None
+    return np.column_stack([np.ones_like(lon)] + cols)
+
+
+def remove_fit(v: np.ndarray, G: np.ndarray, min_cells: int = 50) -> np.ndarray:
+    """Subtract the least-squares fit of v on G (NaN = invalid), refit once without 3-MAD outliers.
+
+    Uses only this interferogram's own cells, so no information from other dates enters.
+    Outliers are dropped from the fit so local deformation does not drive the ramp/height terms.
+    """
+    ok = np.isfinite(v)
+    if ok.sum() < max(min_cells, 3 * G.shape[1]):
+        return v
+    for _ in range(2):
+        coef, *_ = np.linalg.lstsq(G[ok], v[ok], rcond=None)
+        res = v - G @ coef
+        mad = np.nanmedian(np.abs(res[ok] - np.nanmedian(res[ok]))) * 1.4826
+        keep = ok & (np.abs(res) <= 3 * mad) if mad > 0 else ok
+        if keep.sum() < max(min_cells, 3 * G.shape[1]):
+            break
+        ok = keep
+    return v - G @ coef
+
+
 def read_area(geoc: Path, frame: str, pairs: list[str], bbox, cfg: dict) -> dict:
     """Multilooked LOS mm per interferogram over bbox: obs (n_ifg, n_cell), NaN = invalid."""
     import rasterio
@@ -89,10 +124,24 @@ def read_area(geoc: Path, frame: str, pairs: list[str], bbox, cfg: dict) -> dict
     lon = tr.c + (cols.ravel() + 0.5) * ml * tr.a
     lat = tr.f + (rows.ravel() + 0.5) * ml * tr.e
 
+    hgt = None
+    hfile = geoc / f"{frame}.geo.hgt.tif"
+    if cfg.get("tropo_height") and hfile.exists():
+        with rasterio.open(hfile) as r:
+            h = r.read(1, window=win, boundless=True, fill_value=np.nan).astype(np.float64)
+        h[(h == 0) | ~np.isfinite(h)] = np.nan
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            hgt = np.nanmean(_blocks(h, ml), axis=(1, 3)).ravel()
+    elif cfg.get("tropo_height"):
+        print(f"warning: {hfile.name} missing, height correction skipped", flush=True)
+    G = _design(lon, lat, hgt, cfg)
+
     need = cfg["min_valid_frac"] * ml * ml
     to_mm = -cfg["wavelength_m"] / (4 * np.pi) * 1000.0
     obs = np.full((len(pairs), ny * nx), np.nan, np.float32)
     coh = np.zeros(ny * nx, np.float64)
+    spread = []  # per-interferogram spatial std before / after correction
     for k, p in enumerate(pairs):
         with rasterio.open(geoc / p / f"{p}.geo.unw.tif") as r:
             unw = r.read(1, window=win)
@@ -104,10 +153,19 @@ def read_area(geoc: Path, frame: str, pairs: list[str], bbox, cfg: dict) -> dict
         v = np.where(n >= need, s / np.maximum(n, 1), np.nan).ravel() * to_mm
         if np.isfinite(v).any():
             v -= np.nanmedian(v)
+            if G is not None:
+                before = np.nanstd(v)
+                v = remove_fit(v, G)
+                v -= np.nanmedian(v)
+                spread.append((before, np.nanstd(v)))
         obs[k] = v
         coh += _blocks(cc, ml).mean(axis=(1, 3)).ravel()
         if (k + 1) % 100 == 0:
             print(f"  read {k + 1}/{len(pairs)}", flush=True)
+
+    if spread:
+        b, a = np.median(np.array(spread), axis=0)
+        print(f"  ramp/height correction: median spatial std per interferogram {b:.1f} -> {a:.1f} mm", flush=True)
 
     land = np.ones(ny * nx)
     mask = geoc / f"{frame}.geo.landmask.tif"
