@@ -1,0 +1,27 @@
+# Fixed decisions from the implementation plan. Change only if the plan says so.
+step_days: 12
+window: 30                 # input steps (~1 year)
+horizons: [1, 2, 3, 8, 15] # targets: change from last input value
+main_horizons: [1, 2, 3]   # used for early stopping / model selection
+n_features: 2              # displacement relative to last value, filled flag
+
+filter:
+  max_missing_frac: 0.10   # drop pixels missing > 10 % of dates
+  quality_drop_frac: 0.30  # drop lowest 30 % of area A by quality; same cut-off applied to B
+  max_filled_run: 3        # reject windows with > 3 filled steps in a row
+
+split:
+  block_km: 5              # 10 if variogram range > 5 km (audit decides)
+  buffer_km: 1             # drop pixels within 1 km of a boundary between sets
+  block_fracs: [0.6, 0.2, 0.2]   # train / val / test by block
+  time_fracs: [0.70, 0.15, 0.15] # train / val / test by time
+  seed: 42
+
+windows:
+  max_pixels_per_block: 500
+  seed: 42
+
+gate1:
+  min_train_windows: 500
+  min_blocks: 25
+  min_valid_pixels_per_block: 100

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono&amp;display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#e7e7e3;} *{box-sizing:border-box;} a{color:#1b365d;} a:hover{color:#142a49;}</style>
+</helmet>
+<div style="padding:80px; display:flex; flex-direction:column; gap:120px; font-family:'IBM Plex Sans', system-ui, sans-serif; color:#18212d;">
+
+  <section style="display:flex; flex-direction:column; gap:40px;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <h1 style="margin:0; font-size:40px; font-weight:600; color:#1b365d;">Cryon — main screen</h1>
+      <p style="margin:0; font-size:20px; color:#47505c;">Desktop 1440 × 900. Every frame is the live component: click points, rows and tabs; hover the chart.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:64px; width:2944px;">
+      <div id="1a" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1a</span><span style="font-weight:600;">Pixel selected — Historical backtest</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" pixel="4975" tab="backtest" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="1b" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1b</span><span style="font-weight:600;">Pixel selected — Forecast</span><span style="color:#47505c;">(synthetic notice dismissed; chip in header brings it back)</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" pixel="4975" tab="forecast" banner="false" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="1c" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1c</span><span style="font-weight:600;">No pixel selected</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="1d" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1d</span><span style="font-weight:600;">Pixel without forecast (insufficient valid data)</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" pixel="2311" tab="forecast" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="1e" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1e</span><span style="font-weight:600;">Area B — Forecast, reliable pixels only</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="B" pixel="1187" tab="forecast" reliable-only="true" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="1f" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1f</span><span style="font-weight:600;">Loading</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" state="loading" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="1g" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">1g</span><span style="font-weight:600;">API error</span><span style="color:#47505c;">(Retry → loading → loaded)</span></div>
+        <div style="width:1440px; height:900px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" state="error" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex; flex-direction:column; gap:40px;">
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <h2 style="margin:0; font-size:32px; font-weight:600; color:#1b365d;">Tablet</h2>
+      <p style="margin:0; font-size:20px; color:#47505c;">Below 900 px wide the panel moves under the map; the footer stays pinned.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; align-items:flex-start; gap:64px;">
+      <div id="2a" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">2a</span><span style="font-weight:600;">Portrait 834 × 1194 — Historical backtest</span></div>
+        <div style="width:834px; height:1194px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" pixel="4975" tab="backtest" hint-size="834px,1194px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+      <div id="2b" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600;">2b</span><span style="font-weight:600;">Landscape 1194 × 834 — Forecast</span></div>
+        <div style="width:1194px; height:834px; border:1px solid #c3c7cc; background:#fff; overflow:hidden;"><dc-import name="Cryon" area="A" pixel="4975" tab="forecast" banner="false" hint-size="1194px,834px" style="width:100%; height:100%;"></dc-import></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="3a" style="display:flex; flex-direction:column; gap:40px; width:1440px; padding:48px; background:#ffffff; border:1px solid #c3c7cc;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:24px;">
+      <div style="display:flex; align-items:center; gap:12px;"><span style="padding:2px 10px; border-radius:6px; background:#1b365d; color:#fff; font-weight:600; font-size:22px;">3a</span><h2 style="margin:0; font-size:32px; font-weight:600; color:#1b365d;">Design tokens</h2></div>
+      <button onClick="{{ copy }}" style="height:40px; padding:0 16px; border:0; border-radius:6px; background:#1b365d; color:#fff; font:inherit; font-size:14px; font-weight:500; cursor:pointer;" style-hover="background:#142a49;" style-focus="outline:2px solid #1b365d; outline-offset:2px;">{{ copyLabel }}</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:48px;">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <h3 style="margin:0; font-size:16px; font-weight:600;">Colour</h3>
+        <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px;">
+          <sc-for list="{{ colors }}" as="c" hint-placeholder-count="12">
+            <div style="display:flex; flex-direction:column; border:1px solid #dcdee0; border-radius:6px; overflow:hidden;">
+              <div style="height:48px; background:{{ c.v }}; border-bottom:1px solid #dcdee0;"></div>
+              <div style="display:flex; flex-direction:column; padding:8px; font-size:12px;"><span style="font-family:'IBM Plex Mono', monospace; color:#18212d;">--cr-{{ c.n }}</span><span style="color:#5d6672; font-family:'IBM Plex Mono', monospace;">{{ c.v }}</span><span style="color:#47505c;">{{ c.u }}</span></div>
+            </div>
+          </sc-for>
+        </div>
+        <h3 style="margin:16px 0 0; font-size:16px; font-weight:600;">Velocity scale (mm/yr LOS, RdBu, colour-blind safe)</h3>
+        <div style="display:flex; border-radius:4px; overflow:hidden; border:1px solid #dcdee0;">
+          <sc-for list="{{ scale }}" as="c" hint-placeholder-count="7">
+            <div style="flex:1; display:flex; flex-direction:column;"><div style="height:40px; background:{{ c.v }};"></div><div style="padding:6px; font-size:12px; font-variant-numeric:tabular-nums; text-align:center;">{{ c.n }}<br><span style="color:#5d6672; font-family:'IBM Plex Mono', monospace; font-size:11px;">{{ c.v }}</span></div></div>
+          </sc-for>
+        </div>
+        <p style="margin:0; font-size:13px; color:#47505c;">Point opacity: high 0.95 · medium 0.62 · low 0.30. Reliable: 0.8 px outline in text colour. Selected: 2.5 px accent ring over a 5 px white halo.</p>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <h3 style="margin:0; font-size:16px; font-weight:600;">Type — IBM Plex Sans, tabular numerals for all numbers</h3>
+        <div style="display:flex; flex-direction:column; border-top:1px solid #dcdee0;">
+          <sc-for list="{{ types }}" as="t" hint-placeholder-count="6">
+            <div style="display:grid; grid-template-columns:150px 1fr; align-items:baseline; gap:16px; padding:12px 0; border-bottom:1px solid #dcdee0;">
+              <span style="font-size:12px; color:#5d6672; font-family:'IBM Plex Mono', monospace;">{{ t.tok }}</span>
+              <span style="font-size:{{ t.px }}px; font-weight:{{ t.w }}; line-height:1.3;">{{ t.sample }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <h3 style="margin:16px 0 0; font-size:16px; font-weight:600;">Spacing — 8 px grid</h3>
+        <div style="display:flex; align-items:flex-end; gap:16px;">
+          <sc-for list="{{ spaces }}" as="s" hint-placeholder-count="8">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px;"><div style="width:{{ s.v }}px; height:{{ s.v }}px; background:#1b365d;"></div><span style="font-family:'IBM Plex Mono', monospace; color:#5d6672;">{{ s.n }}</span><span>{{ s.v }}</span></div>
+          </sc-for>
+        </div>
+        <h3 style="margin:16px 0 0; font-size:16px; font-weight:600;">Radii and elevation</h3>
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+          <sc-for list="{{ radii }}" as="r" hint-placeholder-count="4">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px;"><div style="width:72px; height:48px; border:1.5px solid #1b365d; border-radius:{{ r.v }};"></div><span style="font-family:'IBM Plex Mono', monospace; color:#5d6672;">{{ r.n }}</span><span>{{ r.v }}</span></div>
+          </sc-for>
+          <div style="display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px;"><div style="width:72px; height:48px; border:1px solid #dcdee0; border-radius:8px; box-shadow:0 1px 2px rgba(24,33,45,0.08), 0 4px 12px rgba(24,33,45,0.06);"></div><span style="font-family:'IBM Plex Mono', monospace; color:#5d6672;">shadow-float</span><span>tooltips only</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <h3 style="margin:0; font-size:16px; font-weight:600;">tokens.css</h3>
+      <pre style="margin:0; padding:24px; background:#f6f6f4; border:1px solid #dcdee0; border-radius:6px; font-family:'IBM Plex Mono', monospace; font-size:13px; line-height:1.55; color:#18212d; white-space:pre; overflow:auto; user-select:text;">{{ css }}</pre>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const CSS = `:root {
+  /* surfaces */
+  --cr-bg: #f6f6f4;              /* page, header-less areas */
+  --cr-surface: #ffffff;         /* header, panel, footer, cards */
+  --cr-surface-sunken: #efefec;  /* skeletons, notes */
+  --cr-map-bg: #eceae6;          /* behind basemap tiles */
+  --cr-border: #dcdee0;
+  --cr-border-strong: #c3c7cc;   /* controls */
+  --cr-row-hover: #f3f5f8;
+
+  /* text (AA on --cr-surface and --cr-bg) */
+  --cr-text: #18212d;
+  --cr-text-2: #47505c;
+  --cr-text-3: #5d6672;
+
+  /* accent */
+  --cr-accent: #1b365d;
+  --cr-accent-hover: #142a49;
+  --cr-accent-soft: #e9eef5;     /* selected row, reliable chip */
+  --cr-focus: #1b365d;           /* 2px outline, 2px offset */
+
+  /* chart */
+  --cr-observed: #1b365d;
+  --cr-forecast: #d97706;        /* model forecast only */
+  --cr-forecast-text: #a35204;   /* orange as text, AA */
+  --cr-forecast-band: rgba(217, 119, 6, 0.16);
+  --cr-baseline: #6b7280;        /* dotted */
+  --cr-filled: #6b7280;          /* hollow markers */
+  --cr-grid: #eceef0;
+
+  /* status */
+  --cr-notice-bg: #fdf3dc;
+  --cr-notice-border: #f0c36d;
+  --cr-notice-text: #5c3500;
+  --cr-error-border: #f3c3bd;
+  --cr-error-text: #9b1c13;
+
+  /* LOS velocity, mm/yr: -30 ... +30, grey at 0 */
+  --cr-v-n30: #b2182b;
+  --cr-v-n20: #d6604d;
+  --cr-v-n10: #f4a582;
+  --cr-v-0:   #cfd2d6;
+  --cr-v-p10: #92c5de;
+  --cr-v-p20: #4393c3;
+  --cr-v-p30: #2166ac;
+  --cr-q-high: 0.95;
+  --cr-q-medium: 0.62;
+  --cr-q-low: 0.30;
+
+  /* type */
+  --cr-font: "IBM Plex Sans", system-ui, sans-serif;
+  --cr-numeric: tabular-nums;    /* font-variant-numeric */
+  --cr-fs-2xs: 11px;             /* axis ticks, map attribution */
+  --cr-fs-xs: 12px;              /* footer, chips, legends */
+  --cr-fs-sm: 13px;              /* body small, captions, table */
+  --cr-fs-md: 14px;              /* body, tabs, h3 */
+  --cr-fs-lg: 16px;              /* card titles */
+  --cr-fs-xl: 20px;              /* wordmark, pixel title */
+  --cr-lh-tight: 1.25;
+  --cr-lh: 1.45;
+  --cr-fw-regular: 400;
+  --cr-fw-medium: 500;
+  --cr-fw-semibold: 600;
+
+  /* spacing, 8px grid */
+  --cr-space-1: 4px;
+  --cr-space-2: 8px;
+  --cr-space-3: 12px;
+  --cr-space-4: 16px;
+  --cr-space-5: 24px;
+  --cr-space-6: 32px;
+  --cr-space-7: 40px;
+  --cr-space-8: 48px;
+
+  /* radii, elevation */
+  --cr-radius-sm: 4px;
+  --cr-radius: 6px;
+  --cr-radius-lg: 8px;
+  --cr-radius-pill: 999px;
+  --cr-shadow-float: 0 1px 2px rgba(24, 33, 45, 0.08), 0 4px 12px rgba(24, 33, 45, 0.06);
+
+  /* layout */
+  --cr-map-share: 65%;
+  --cr-panel-min: 400px;
+  --cr-control-h: 36px;
+  --cr-chart-h: 232px;
+  --cr-stack-below: 900px;       /* panel moves under map */
+}`;
+
+class Component extends DCLogic {
+  state = { copied: false };
+  renderVals() {
+    return {
+      css: CSS,
+      copyLabel: this.state.copied ? 'Copied' : 'Copy tokens.css',
+      copy: () => { navigator.clipboard && navigator.clipboard.writeText(CSS).then(() => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 1500); }); },
+      colors: [
+        { n: 'bg', v: '#f6f6f4', u: 'Page' }, { n: 'surface', v: '#ffffff', u: 'Header, panel, footer' }, { n: 'surface-sunken', v: '#efefec', u: 'Skeletons, notes' },
+        { n: 'border', v: '#dcdee0', u: 'Dividers' }, { n: 'border-strong', v: '#c3c7cc', u: 'Controls' }, { n: 'map-bg', v: '#eceae6', u: 'Behind tiles' },
+        { n: 'text', v: '#18212d', u: '15.9:1 on white' }, { n: 'text-2', v: '#47505c', u: '8.0:1 on white' }, { n: 'text-3', v: '#5d6672', u: '5.8:1 on white' },
+        { n: 'accent', v: '#1b365d', u: 'Brand, observed, focus' }, { n: 'accent-soft', v: '#e9eef5', u: 'Selected row' }, { n: 'forecast', v: '#d97706', u: 'Model forecast only' },
+        { n: 'forecast-text', v: '#a35204', u: 'Orange as text' }, { n: 'baseline', v: '#6b7280', u: 'Baseline, filled' }, { n: 'notice-bg', v: '#fdf3dc', u: 'Synthetic banner' },
+      ],
+      scale: [{ n: '−30', v: '#b2182b' }, { n: '−20', v: '#d6604d' }, { n: '−10', v: '#f4a582' }, { n: '0', v: '#cfd2d6' }, { n: '+10', v: '#92c5de' }, { n: '+20', v: '#4393c3' }, { n: '+30', v: '#2166ac' }],
+      types: [
+        { tok: 'fs-xl 20 / 600', px: 20, w: 600, sample: 'Pixel A/4975' },
+        { tok: 'fs-lg 16 / 600', px: 16, w: 600, sample: 'Could not load the demo data' },
+        { tok: 'fs-md 14 / 500', px: 14, w: 500, sample: 'Historical backtest   −24.6 mm/yr' },
+        { tok: 'fs-sm 13 / 400', px: 13, w: 400, sample: 'Forecast from 2020-08-14 by the LSTM model trained on Area A' },
+        { tok: 'fs-xs 12 / 400', px: 12, w: 400, sample: 'Ground-motion time series: CNES / FLATSIM' },
+        { tok: 'fs-2xs 11 / 400', px: 11, w: 400, sample: '2018  2019  2020  −10  0  10' },
+      ],
+      spaces: [{ n: 'space-1', v: 4 }, { n: 'space-2', v: 8 }, { n: 'space-3', v: 12 }, { n: 'space-4', v: 16 }, { n: 'space-5', v: 24 }, { n: 'space-6', v: 32 }, { n: 'space-7', v: 40 }, { n: 'space-8', v: 48 }],
+      radii: [{ n: 'radius-sm', v: '4px' }, { n: 'radius', v: '6px' }, { n: 'radius-lg', v: '8px' }, { n: 'radius-pill', v: '999px' }],
+    };
+  }
+}
+</script>
+</body>
+</html>

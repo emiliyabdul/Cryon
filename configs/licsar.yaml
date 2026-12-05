@@ -1,0 +1,15 @@
+# LiCSAR interferograms -> per-pixel LOS displacement series (cryon.licsar).
+# One frame covers Ganja, Mingachevir and Nakhchivan, same track as FLATSIM A174.
+frame: 174A_05018_131313
+frame_dir: data/raw/licsar/174A_05018_131313   # holds GEOC/ from jobs/licsar_download.py
+start: "20170101"
+end: "20221231"
+
+multilook: 5            # 5 x 0.001 deg ~ 500 m pixels
+min_coherence: 0.3      # a 100 m sample is used only if cc >= this
+min_valid_frac: 0.5     # a multilooked cell needs this share of valid samples
+min_ifg_frac: 0.5       # a pixel needs valid data in this share of interferograms
+min_land_frac: 0.5      # below this share of land the cell counts as water
+wavelength_m: 0.05546576   # Sentinel-1 C-band
+nsbas_gamma: 1.0e-4     # weight of the linear-trend constraint that bridges network gaps
+chunk: 2000             # pixels solved together

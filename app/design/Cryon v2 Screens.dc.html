@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono&amp;display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#d9d9dc;} *{box-sizing:border-box;} a{color:#1b365d;} a:hover{color:#142a49;}</style>
+</helmet>
+<div style="padding:96px; display:flex; flex-direction:column; gap:120px; font-family:'Geist', system-ui, sans-serif; color:#18181b;">
+  <div style="display:flex; flex-direction:column; gap:12px; max-width:1500px;">
+    <h1 style="margin:0; font-size:52px; font-weight:600; letter-spacing:-0.03em;">Cryon — screening workspace</h1>
+    <p style="margin:0; font-size:22px; line-height:1.5; color:#52525b; text-wrap:pretty;">Four key screens in light and dark, plus the design system. Every frame is the live app: pan the map, click pixels, switch pages in the sidebar, press ⌘K while hovering a frame, press play on the timeline, or draw an area with the polyline button.</p>
+  </div>
+
+  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="4">
+    <section id="{{ r.anchor }}" style="display:flex; flex-direction:column; gap:28px;">
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <span style="font-size:36px; font-weight:600; letter-spacing:-0.02em;">{{ r.title }}</span>
+        <span style="font-size:20px; color:#52525b; max-width:1500px;">{{ r.desc }}</span>
+      </div>
+      <div style="display:flex; gap:64px;">
+        <sc-for list="{{ r.frames }}" as="f" hint-placeholder-count="2">
+          <div id="{{ f.id }}" style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; align-items:center; gap:12px; font-size:22px;"><span style="padding:2px 10px; border-radius:6px; background:#18181b; color:#fff; font-weight:600;">{{ f.id }}</span><span style="font-weight:500;">{{ f.label }}</span></div>
+            <div style="width:1440px; height:900px; border-radius:14px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.08), 0 30px 60px rgba(0,0,0,0.18);">
+              <dc-import name="Cryon App" theme="{{ f.theme }}" page="{{ f.page }}" pixel="{{ f.pixel }}" tab="{{ f.tab }}" palette="{{ f.palette }}" query="{{ f.query }}" mode="{{ f.mode }}" epoch="{{ f.epoch }}" area="{{ f.area }}" hint-size="1440px,900px" style="width:100%; height:100%;"></dc-import>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+
+  <section id="5a" style="width:2944px; display:flex; flex-direction:column; gap:48px; padding:64px; border-radius:20px; background:#ffffff;">
+    <div style="display:flex; align-items:baseline; justify-content:space-between;">
+      <div style="display:flex; flex-direction:column; gap:8px;"><span style="font-size:14px; font-weight:500; color:#71717a; letter-spacing:0.08em;">5a · DESIGN SYSTEM</span><span style="font-size:44px; font-weight:600; letter-spacing:-0.03em;">Cryon UI</span><span style="font-size:18px; color:#52525b; max-width:900px;">Zinc neutrals, a navy brand accent, one interactive blue, amber reserved for model forecasts, and a colour-blind-safe diverging scale for ground motion. Surfaces are flat with hairline borders; only floating map cards get elevation.</span></div>
+      <button onClick="{{ copy }}" style="height:44px; padding:0 18px; border:0; border-radius:10px; background:#18181b; color:#fff; font:inherit; font-size:15px; font-weight:500; cursor:pointer;">{{ copyLabel }}</button>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:48px;">
+      <sc-for list="{{ themes }}" as="t" hint-placeholder-count="2">
+        <div style="display:flex; flex-direction:column; gap:16px; padding:32px; border-radius:16px; background:{{ t.bg }}; color:{{ t.fg }};">
+          <span style="font-size:20px; font-weight:600;">{{ t.name }}</span>
+          <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:12px;">
+            <sc-for list="{{ t.sw }}" as="c" hint-placeholder-count="12">
+              <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:8px; background:{{ c.v }}; border:1px solid {{ t.bd }};"></div><span style="font-size:13px; font-weight:500;">--{{ c.n }}</span><span style="font-family:'Geist Mono'; font-size:12px; opacity:0.7;">{{ c.v }}</span></div>
+            </sc-for>
+          </div>
+          <span style="margin-top:8px; font-size:14px; font-weight:500;">Ground-motion scale (mm/yr, −30 → +30)</span>
+          <div style="height:16px; border-radius:8px; background:{{ t.grad }};"></div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:48px;">
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <span style="font-size:20px; font-weight:600;">Type · Geist, tabular figures</span>
+        <sc-for list="{{ type }}" as="t" hint-placeholder-count="6">
+          <div style="display:grid; grid-template-columns:170px 1fr; align-items:baseline; gap:16px; padding:10px 0; border-bottom:1px solid #e4e4e7;"><span style="font-family:'Geist Mono'; font-size:13px; color:#71717a;">{{ t.tok }}</span><span style="font-size:{{ t.px }}px; font-weight:{{ t.w }}; letter-spacing:{{ t.ls }};">{{ t.s }}</span></div>
+        </sc-for>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <span style="font-size:20px; font-weight:600;">Components</span>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:13px;">
+          <span style="height:34px; display:flex; align-items:center; padding:0 14px; border-radius:8px; background:#1b365d; color:#fff; font-weight:500;">Primary</span>
+          <span style="height:34px; display:flex; align-items:center; padding:0 14px; border-radius:8px; border:1px solid #e4e4e7; font-weight:500;">Secondary</span>
+          <span style="height:34px; display:flex; align-items:center; padding:0 14px; border-radius:8px; background:#ececee; font-weight:500;">Nav · active</span>
+          <span style="height:34px; display:flex; align-items:center; padding:0 14px; border-radius:8px; border:2px solid #2f62d6; font-weight:500;">Focus ring</span>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:12px; font-weight:500;">
+          <span style="padding:2px 10px; border-radius:999px; background:rgba(47,98,214,0.14); color:#2f62d6;">reliable</span>
+          <span style="padding:2px 10px; border-radius:999px; border:1px dashed #d4d4d8; color:#52525b;">Held-out block</span>
+          <span style="padding:2px 10px; border-radius:999px; background:rgba(178,24,43,0.1); color:#b2182b;">Subsiding</span>
+          <span style="padding:2px 10px; border-radius:999px; background:rgba(33,102,172,0.12); color:#2166ac;">Uplift</span>
+          <span style="padding:2px 10px; border-radius:999px; background:rgba(245,158,11,0.12); color:#a35204;">Synthetic data</span>
+        </div>
+        <div style="display:flex; padding:2px; border-radius:8px; background:#f4f4f5; width:300px; font-size:13px; font-weight:500;"><span style="flex:1; text-align:center; padding:5px; border-radius:6px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,0.1);">Historical backtest</span><span style="flex:1; text-align:center; padding:5px; color:#52525b;">Forecast</span></div>
+        <div style="display:flex; align-items:center; gap:8px; width:300px; height:34px; padding:0 10px; border:1px solid #e4e4e7; border-radius:8px; color:#71717a; font-size:13px;">Search<span style="margin-left:auto; padding:0 5px; border:1px solid #e4e4e7; border-radius:4px; font-size:11px;">⌘K</span></div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); width:360px; border:1px solid #e4e4e7; border-radius:10px;"><div style="padding:10px; border-right:1px solid #e4e4e7;"><div style="font-size:11px; color:#71717a;">Mean</div><div style="font-size:17px; font-weight:600; color:#b2182b;">−12.4</div><div style="font-size:11px; color:#71717a;">mm/yr</div></div><div style="padding:10px; border-right:1px solid #e4e4e7;"><div style="font-size:11px; color:#71717a;">Area</div><div style="font-size:17px; font-weight:600;">41.2</div><div style="font-size:11px; color:#71717a;">km²</div></div><div style="padding:10px;"><div style="font-size:11px; color:#71717a;">Pixels</div><div style="font-size:17px; font-weight:600;">318</div><div style="font-size:11px; color:#71717a;">226 reliable</div></div></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <span style="font-size:20px; font-weight:600;">Spacing, radii, elevation</span>
+        <div style="display:flex; align-items:flex-end; gap:14px;"><sc-for list="{{ space }}" as="s" hint-placeholder-count="8"><div style="display:flex; flex-direction:column; align-items:center; gap:6px; font-family:'Geist Mono'; font-size:12px; color:#71717a;"><div style="width:{{ s }}px; height:{{ s }}px; background:#1b365d; border-radius:2px;"></div>{{ s }}</div></sc-for></div>
+        <div style="display:flex; gap:14px;"><sc-for list="{{ radii }}" as="r" hint-placeholder-count="5"><div style="display:flex; flex-direction:column; align-items:center; gap:6px; font-family:'Geist Mono'; font-size:12px; color:#71717a;"><div style="width:64px; height:44px; border:1.5px solid #18181b; border-radius:{{ r }};"></div>{{ r }}</div></sc-for></div>
+        <div style="display:flex; gap:16px;"><div style="width:140px; height:72px; display:flex; align-items:center; justify-content:center; border:1px solid #e4e4e7; border-radius:12px; font-size:12px; color:#52525b;">Flat · panels</div><div style="width:140px; height:72px; display:flex; align-items:center; justify-content:center; border:1px solid #e4e4e7; border-radius:12px; box-shadow:0 1px 2px rgba(24,24,27,0.06), 0 8px 24px rgba(24,24,27,0.08); font-size:12px; color:#52525b;">Float · map cards</div></div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <span style="font-size:20px; font-weight:600;">tokens.css</span>
+      <pre style="margin:0; padding:28px; border-radius:12px; background:#fafafa; border:1px solid #e4e4e7; font-family:'Geist Mono', monospace; font-size:13px; line-height:1.6; white-space:pre; overflow:auto; column-count:2; column-gap:48px;">{{ css }}</pre>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const L = { bg: '#f4f4f5', panel: '#ffffff', 'panel-2': '#fafafa', hover: '#f4f4f5', active: '#ececee', border: '#e4e4e7', 'border-2': '#d4d4d8', text: '#18181b', 'text-2': '#52525b', 'text-3': '#71717a', accent: '#1b365d', 'accent-soft': '#e8eef7', sel: '#2f62d6', fc: '#d97706', 'fc-text': '#a35204', neg: '#b2182b', pos: '#2166ac', base: '#71717a', banner: '#18181b' };
+const Dk = { bg: '#09090b', panel: '#111113', 'panel-2': '#18181b', hover: '#1c1c20', active: '#232328', border: '#26262b', 'border-2': '#3a3a42', text: '#fafafa', 'text-2': '#a1a1aa', 'text-3': '#8b8b94', accent: '#9db8ff', 'accent-soft': 'rgba(157,184,255,0.12)', sel: '#9db8ff', fc: '#f59e0b', 'fc-text': '#f8b84a', neg: '#ff6b6b', pos: '#6fb3ff', base: '#8b8b94', banner: '#000000' };
+const toCss = (sel, o) => sel + ' {\n' + Object.entries(o).map(([k, v]) => `  --${k}: ${v};`).join('\n') + '\n}';
+const CSS = toCss('[data-theme="light"]', { ...L, 'accent-ink': '#ffffff', 'sel-soft': 'rgba(47,98,214,0.14)', 'fc-band': 'rgba(217,119,6,0.16)', obs: '#1b365d', 'map-bg': '#ecebe8', glass: 'rgba(255,255,255,0.94)', ring: '#1b365d', shadow: '0 1px 2px rgba(24,24,27,.06), 0 8px 24px rgba(24,24,27,.08)' })
+  + '\n\n' + toCss('[data-theme="dark"]', { ...Dk, 'accent-ink': '#0b1220', 'sel-soft': 'rgba(157,184,255,0.18)', 'fc-band': 'rgba(245,158,11,0.18)', obs: '#c7d5ff', 'map-bg': '#141416', glass: 'rgba(17,17,19,0.92)', ring: '#ffffff', shadow: '0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.45)' })
+  + '\n\n:root {\n  --font: "Geist", system-ui, sans-serif;\n  --numeric: tabular-nums;\n  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px;\n  --fs-15: 15px; --fs-16: 16px; --fs-20: 20px; --fs-26: 26px;\n  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;\n  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;\n  --radius-xs: 4px; --radius-sm: 6px; --radius: 8px;\n  --radius-lg: 12px; --radius-pill: 999px;\n  --sidebar-w: 236px; --header-h: 52px; --card-w: 348px;\n  --control-h: 32px; --timeline-h: 80px;\n  /* velocity scale, light */\n  --v-n30: #b2182b; --v-n20: #d6604d; --v-n10: #f4a582; --v-0: #d4d4d8;\n  --v-p10: #92c5de; --v-p20: #4393c3; --v-p30: #2166ac;\n  /* velocity scale, dark */\n  --vd-n30: #ff5252; --vd-n20: #ec7060; --vd-n10: #b07068; --vd-0: #52525b;\n  --vd-p10: #6084ac; --vd-p20: #5298e8; --vd-p30: #64b0ff;\n  --q-high: .95; --q-medium: .6; --q-low: .28;\n}';
+const F = (id, label, o) => ({ id, label, theme: 'light', page: 'map', pixel: '', tab: 'backtest', palette: 'false', query: '', mode: 'velocity', epoch: '', area: 'A', ...o });
+class Component extends DCLogic {
+  state = { copied: false };
+  renderVals() {
+    const sw = o => ['bg', 'panel', 'border', 'text', 'text-2', 'text-3', 'accent', 'sel', 'fc', 'neg', 'pos', 'banner'].map(n => ({ n, v: o[n] }));
+    return {
+      rows: [
+        { anchor: 'map', title: '1 · Map — pixel inspection', desc: 'Selected pixel opens a floating inspector with the historical backtest or forecast. KPIs, layer switch and the displacement timeline sit on the map.', frames: [F('1a', 'Light · historical backtest', { pixel: '4975' }), F('1b', 'Dark · forecast', { theme: 'dark', pixel: '4975', tab: 'forecast' })] },
+        { anchor: 'hotspots', title: '2 · Hotspots', desc: 'Fast-moving reliable pixels grouped into ranked clusters. The list, map rings and detail card stay in sync; members link back to pixel inspection.', frames: [F('2a', 'Light · Area A', { page: 'hotspots' }), F('2b', 'Dark · Area B (model from A)', { page: 'hotspots', theme: 'dark', area: 'B' })] },
+        { anchor: 'areas', title: '3 · Area analysis', desc: 'Draw a polygon to get pixel counts, mean and tail velocities, a distribution histogram and the area-mean series with forecast.', frames: [F('3a', 'Light · drawn area around Ganja', { page: 'areas' }), F('3b', 'Dark · cumulative mode at 2019-06', { page: 'areas', theme: 'dark', mode: 'cumulative', epoch: '108' })] },
+        { anchor: 'search', title: '4 · Search and time', desc: '⌘K finds places, coordinates, hotspots, pixels and actions. The timeline replays cumulative displacement epoch by epoch.', frames: [F('4a', 'Light · ⌘K search “gan”', { palette: 'true', query: 'gan' }), F('4b', 'Dark · cumulative displacement, epoch 120', { theme: 'dark', mode: 'cumulative', epoch: '119', pixel: '2311', tab: 'forecast' })] },
+      ],
+      themes: [{ name: 'Light', bg: '#fafafa', fg: '#18181b', bd: '#e4e4e7', sw: sw(L), grad: 'linear-gradient(90deg,#b2182b,#d6604d 17%,#f4a582 33%,#d4d4d8 50%,#92c5de 67%,#4393c3 83%,#2166ac)' }, { name: 'Dark', bg: '#09090b', fg: '#fafafa', bd: '#26262b', sw: sw(Dk), grad: 'linear-gradient(90deg,#ff5252,#ec7060 17%,#b07068 33%,#52525b 50%,#6084ac 67%,#5298e8 83%,#64b0ff)' }],
+      type: [{ tok: '26 / 600 / −0.02em', px: 26, w: 600, ls: '-0.02em', s: '−24.6 mm/yr' }, { tok: '20 / 600', px: 20, w: 600, ls: '-0.01em', s: '1,486 Pixels shown' }, { tok: '16 / 600', px: 16, w: 600, ls: '0', s: 'H-01 · Mingachevir SE' }, { tok: '13 / 500', px: 13, w: 500, ls: '0', s: 'Historical backtest · Reliable pixels only' }, { tok: '12 / 400', px: 12, w: 400, ls: '0', s: 'Forecast from 2020-08-14 by the LSTM model trained on Area A' }, { tok: '11 / 400', px: 11, w: 400, ls: '0', s: 'Screening and prioritisation only; not a substitute for GNSS…' }],
+      space: [4, 8, 12, 16, 20, 24, 32, 40], radii: ['4px', '6px', '8px', '12px', '999px'],
+      css: CSS, copyLabel: this.state.copied ? 'Copied' : 'Copy tokens.css',
+      copy: () => navigator.clipboard && navigator.clipboard.writeText(CSS).then(() => { this.setState({ copied: true }); setTimeout(() => this.setState({ copied: false }), 1500); }),
+    };
+  }
+}
+</script>
+</body>
+</html>

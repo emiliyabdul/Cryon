@@ -1,0 +1,44 @@
+# data and artefacts (never commit raw data, checkpoints, keys or VPN files)
+data/*
+!data/.gitkeep
+checkpoints/
+logs/*
+!logs/.gitkeep
+*.pt
+*.npz
+*.nc
+*.tif
+app/backend/data/*
+!app/backend/data/.gitkeep
+
+# secrets / environment
+team20/
+*.conf
+.env
+.env.*
+.mcp.json
+
+# tooling
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# frontend
+node_modules/
+app/frontend/dist/
+
+# local documents
+*.pdf
+
+# synthetic / scratch runs
+work/
+
+# design reference
+app/design/uploads/

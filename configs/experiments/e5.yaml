@@ -1,0 +1,8 @@
+id: E5
+question: Does starting from A help?
+train_area: B
+test_area: B
+init_from: null        # from scratch, step-7 settings, same 10 % sample as E4
+finetune:
+  frac: 0.10
+  fit_time_frac: 0.85

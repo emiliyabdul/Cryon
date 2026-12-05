@@ -1,0 +1,10 @@
+# Area boundaries (lon/lat bbox: west, south, east, north). Refine after the GEODES download.
+# track: one track for both areas = most valid pixels in both; tie -> A174 ascending.
+track: A174
+areas:
+  A:
+    name: Ganja / Mingachevir / western Kura lowland
+    bbox: [45.0, 40.3, 47.5, 41.2]   # TODO verify against FLATSIM tile coverage
+  B:
+    name: Nakhchivan
+    bbox: [44.8, 38.8, 46.2, 39.9]   # TODO verify against FLATSIM tile coverage

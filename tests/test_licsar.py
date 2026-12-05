@@ -1,0 +1,38 @@
+import numpy as np
+
+from cryon.licsar import epochs_of, invert
+
+
+def _network(n_ep=12, links=3):
+    days = np.datetime64("2018-01-01") + np.arange(n_ep) * 12
+    names = [str(d).replace("-", "") for d in days]
+    pairs = [f"{names[i]}_{names[j]}" for i in range(n_ep) for j in range(i + 1, min(i + 1 + links, n_ep))]
+    return pairs, epochs_of(pairs)
+
+
+def test_invert_recovers_exact_series():
+    pairs, ep = _network()
+    rng = np.random.default_rng(0)
+    truth = np.cumsum(rng.normal(0, 3, (5, len(ep))), axis=1)
+    truth -= truth[:, :1]
+    idx = {str(e).replace("-", ""): i for i, e in enumerate(ep)}
+    obs = np.stack([truth[:, idx[p[9:]]] - truth[:, idx[p[:8]]] for p in pairs]).astype(np.float32)
+    d = invert(obs, pairs, ep, gamma=1e-4, chunk=2)
+    np.testing.assert_allclose(d, truth, atol=1e-2)
+
+
+def test_unobserved_epoch_is_nan_and_gap_is_bridged():
+    pairs, ep = _network(links=1)  # chain: each epoch only linked to the next
+    truth = np.tile(np.arange(len(ep), dtype=float) * 2.0, (1, 1))  # 2 mm per step
+    idx = {str(e).replace("-", ""): i for i, e in enumerate(ep)}
+    obs = np.stack([truth[:, idx[p[9:]]] - truth[:, idx[p[:8]]] for p in pairs]).astype(np.float32)
+    k = 6  # drop both links touching epoch 6: network splits in two
+    obs[k - 1] = np.nan
+    obs[k] = np.nan
+    d = invert(obs, pairs, ep, gamma=1e-4)
+    assert np.isnan(d[0, k])
+    assert np.isfinite(np.delete(d[0], k)).all()
+    # both halves keep exact internal differences; the trend constraint ties them together
+    np.testing.assert_allclose(np.diff(d[0, :k]), 2.0, atol=1e-3)
+    np.testing.assert_allclose(np.diff(d[0, k + 1:]), 2.0, atol=1e-3)
+    np.testing.assert_allclose(d[0, -1], truth[0, -1], atol=0.5)

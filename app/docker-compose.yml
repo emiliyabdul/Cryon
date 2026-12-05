@@ -1,0 +1,9 @@
+# Run from the repo root: docker compose -f app/docker-compose.yml up --build
+services:
+  cryon:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    ports: ["8000:8000"]
+    volumes:
+      - ./backend/data:/srv/app/backend/data:ro   # output of `python -m cryon.predict`

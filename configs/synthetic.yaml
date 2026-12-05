@@ -1,0 +1,9 @@
+# Pipeline smoke test on fake data. No real data needed.
+synthetic: true
+seed: 42
+seeds: [0]
+n_dates: 160
+grid: [120, 120]         # pixels per side
+spacing_km: 0.25
+epochs: 3
+max_pixels_per_block: 50

@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0&amp;display=block" rel="stylesheet">
+<script src="./cryon-data.js"></script>
+<style>
+html,body{margin:0;height:100%;}
+*{box-sizing:border-box;}
+button,input{font:inherit;color:inherit;}
+a{color:inherit;} a:hover{opacity:0.8;}
+[data-cr-inst] *{scrollbar-width:thin;scrollbar-color:transparent transparent;}
+[data-cr-inst] *:hover{scrollbar-color:var(--border-2) transparent;}
+[data-cr-inst] *::-webkit-scrollbar{width:10px;height:10px;background:transparent;}
+[data-cr-inst] *::-webkit-scrollbar-track{background:transparent;}
+[data-cr-inst] *::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;border:3px solid transparent;background-clip:content-box;}
+[data-cr-inst] *:hover::-webkit-scrollbar-thumb{background-color:var(--border-2);}
+[data-cr-inst] *::-webkit-scrollbar-thumb:hover{background-color:var(--text-3);}
+[data-theme="light"]{--canvas:#f3f3f1;--dot:#cfcfca;--bg:#f3f3f1;--panel:#ffffff;--panel-2:#f7f7f5;--hover:#f2f2f0;--active:#ededea;--border:#e7e7e3;--border-2:#d6d6d1;--text:#1c1c1c;--text-2:#575757;--text-3:#737373;--accent:#1c1c1c;--accent-ink:#ffffff;--accent-soft:#ededea;--sel:#2f62d6;--sel-soft:rgba(47,98,214,0.12);--fc:#d97706;--fc-text:#a35204;--fc-band:rgba(217,119,6,0.16);--base:#737373;--obs:#1b365d;--map-bg:#ecebe7;--glass:rgba(255,255,255,0.92);--shadow:0 0 0 1px rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.04),0 6px 20px rgba(0,0,0,0.05);--lift:0 0 0 1px rgba(0,0,0,0.05),0 2px 4px rgba(0,0,0,0.04),0 24px 48px rgba(0,0,0,0.10);--ring:#1b365d;--neg:#b2182b;--pos:#2166ac;--hill-blend:multiply;--hill-op:0.32;--note:#ecc8ef;--note-ink:#3a1d42;--note-line:#d9a8df;--dial:#1c1c1c;--dial-ink:#fafafa;--dial-tick:#6b6b6b;}
+[data-theme="dark"]{--canvas:#0d0d0e;--dot:#2a2a2e;--bg:#0d0d0e;--panel:#18181a;--panel-2:#1e1e21;--hover:#232326;--active:#2a2a2e;--border:#2a2a2e;--border-2:#3a3a40;--text:#f4f4f5;--text-2:#a8a8ae;--text-3:#8c8c94;--accent:#f4f4f5;--accent-ink:#111113;--accent-soft:#2a2a2e;--sel:#9db8ff;--sel-soft:rgba(157,184,255,0.16);--fc:#f59e0b;--fc-text:#f8b84a;--fc-band:rgba(245,158,11,0.18);--base:#8c8c94;--obs:#c7d5ff;--map-bg:#141416;--glass:rgba(24,24,26,0.92);--shadow:0 0 0 1px rgba(255,255,255,0.04),0 8px 24px rgba(0,0,0,0.4);--lift:0 0 0 1px rgba(255,255,255,0.05),0 24px 64px rgba(0,0,0,0.6);--ring:#ffffff;--neg:#ff6b6b;--pos:#6fb3ff;--hill-blend:screen;--hill-op:0.22;--note:#3d2944;--note-ink:#f2dcf5;--note-line:#5a3d63;--dial:#f4f4f2;--dial-ink:#1c1c1c;--dial-tick:#8a8a8a;}
+</style>
+</helmet>
+<div data-cr-inst="{{ inst }}" data-theme="{{ theme }}" onMouseEnter="{{ hotOn }}" onMouseLeave="{{ hotOff }}" data-screen-label="Cryon canvas" style="position:relative; height:100%; min-height:720px; overflow:hidden; background-color:var(--canvas); color:var(--text); font-family:'Geist', system-ui, sans-serif; font-size:13px; line-height:1.45; font-variant-numeric:tabular-nums;">
+
+  <div style="position:absolute; left:20px; top:14px; display:flex; align-items:center; gap:10px;">
+    <div style="position:relative; width:20px; height:20px; border-radius:6px; background:var(--accent); overflow:hidden;"><div style="position:absolute; left:4px; right:4px; top:8px; height:2px; border-radius:1px; background:var(--accent-ink);"></div><div style="position:absolute; left:4px; right:9px; top:12px; height:2px; border-radius:1px; background:var(--accent-ink); opacity:0.55;"></div></div>
+    <span style="font-size:14px; font-weight:600; letter-spacing:-0.01em;">Cryon</span>
+    <span style="color:var(--text-3);">ground deformation screening, Azerbaijan</span>
+    <sc-if value="{{ navClosed }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleNav }}" aria-label="Show sidebar" title="Show sidebar" aria-expanded="false" style="width:28px; height:28px; margin-left:2px; display:flex; align-items:center; justify-content:center; border:0; border-radius:8px; background:transparent; color:var(--text-2); cursor:pointer;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:1px;"><span style="font-family:'Material Symbols Rounded'; font-size:19px;">left_panel_open</span></button></sc-if>
+  </div>
+
+  <sc-if value="{{ showBanner }}" hint-placeholder-val="{{ true }}">
+    <div role="status" style="position:absolute; left:50%; top:12px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; height:30px; padding:0 6px 0 12px; border-radius:999px; background:var(--panel); box-shadow:var(--shadow); font-size:12px; white-space:nowrap; z-index:3;">
+      <span style="width:7px; height:7px; border-radius:50%; background:#f59e0b;"></span>
+      <span><strong style="font-weight:600;">SYNTHETIC DATA:</strong> generated for pipeline testing, not real ground motion.</span>
+      <button onClick="{{ hideBanner }}" aria-label="Hide synthetic data notice" style="width:22px; height:22px; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; color:var(--text-3); cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:16px;">close</span></button>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute; right:20px; top:10px; display:flex; align-items:center; gap:2px;">
+    <sc-if value="{{ bannerHidden }}" hint-placeholder-val="{{ false }}"><button onClick="{{ showBannerFn }}" title="Show synthetic data notice" style="display:flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:0; border-radius:8px; background:transparent; color:var(--fc-text); font-size:12px; font-weight:500; cursor:pointer;" style-hover="background:var(--hover);"><span style="width:6px; height:6px; border-radius:50%; background:#f59e0b;"></span>Synthetic</button></sc-if>
+    <button onClick="{{ focusSearch }}" aria-label="Search" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:0; border-radius:8px; background:transparent; cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:19px;">search</span></button>
+    <button onClick="{{ toggleTheme }}" aria-label="Toggle theme" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border:0; border-radius:8px; background:transparent; cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:19px;">{{ themeIcon }}</span></button>
+    <a href="{{ csvHref }}" download="" aria-label="Download ranking CSV" title="Download CSV (top 100)" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; text-decoration:none;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:19px;">download</span></a>
+  </div>
+
+  <sc-if value="{{ navOpen }}" hint-placeholder-val="{{ true }}">
+  <div style="position:absolute; left:12px; top:46px; bottom:24px; width:216px; display:flex; flex-direction:column; gap:12px;">
+  <nav aria-label="Main" style="flex:{{ navFlex }}; display:flex; flex-direction:column; gap:14px; padding:10px; border-radius:14px; background:var(--panel); box-shadow:var(--shadow);">
+    <div style="display:flex; align-items:center; gap:4px;">
+      <button onClick="{{ focusSearch }}" style="flex:1; min-width:0; display:flex; align-items:center; gap:8px; height:30px; padding:0 8px; border:0; border-radius:8px; background:var(--panel-2); color:var(--text-3); cursor:pointer; text-align:left;"><span style="font-family:'Material Symbols Rounded'; font-size:17px;">search</span><span style="flex:1;">Search</span><span style="font-size:11px;">⌘K</span></button>
+      <button onClick="{{ toggleNav }}" aria-label="Hide sidebar" title="Hide sidebar" aria-expanded="true" style="width:30px; height:30px; flex:none; display:flex; align-items:center; justify-content:center; border:0; border-radius:8px; background:transparent; color:var(--text-2); cursor:pointer;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:1px;"><span style="font-family:'Material Symbols Rounded'; font-size:18px;">left_panel_close</span></button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1px;">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="3">
+        <button onClick="{{ n.go }}" aria-current="{{ n.cur }}" style="display:flex; align-items:center; gap:9px; height:30px; padding:0 8px; border:0; border-radius:8px; background:{{ n.bg }}; color:{{ n.fg }}; font-weight:{{ n.fw }}; cursor:pointer; text-align:left;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;"><span style="font-family:'Material Symbols Rounded'; font-size:18px;">{{ n.icon }}</span><span style="flex:1;">{{ n.label }}</span><span style="font-size:11px; color:var(--text-3);">{{ n.badge }}</span></button>
+      </sc-for>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1px;">
+      <span style="padding:0 8px 4px; font-size:11px; color:var(--text-3);">Study areas</span>
+      <sc-for list="{{ areaNav }}" as="n" hint-placeholder-count="2">
+        <button onClick="{{ n.go }}" style="display:flex; align-items:center; gap:9px; height:30px; padding:0 8px; border:0; border-radius:8px; background:{{ n.bg }}; color:{{ n.fg }}; cursor:pointer; text-align:left;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;"><span style="width:16px; height:16px; display:flex; align-items:center; justify-content:center; border-radius:4px; background:{{ n.dot }}; color:{{ n.dotInk }}; font-size:10px; font-weight:600;">{{ n.k }}</span><span style="flex:1;">{{ n.sub }}</span></button>
+      </sc-for>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:1px;">
+      <span style="padding:0 8px 4px; font-size:11px; color:var(--text-3);">Filters</span>
+      <button role="switch" aria-checked="{{ relChecked }}" onClick="{{ toggleReliable }}" style="display:flex; align-items:center; gap:9px; height:30px; padding:0 8px; border:0; border-radius:8px; background:transparent; cursor:pointer; text-align:left;" style-hover="background:var(--hover);"><span style="flex:1;">Reliable pixels only</span><span style="position:relative; width:26px; height:15px; border-radius:8px; background:{{ relTrack }};"><span style="position:absolute; top:2px; left:{{ relKnob }}px; width:11px; height:11px; border-radius:50%; background:#ffffff;"></span></span></button>
+    </div>
+    <div style="height:1px; background:var(--border);"></div>
+    <div style="display:flex; flex-direction:column; gap:2px; padding:0 8px 2px; font-size:11px; color:var(--text-3);"><span>Model · LSTM trained on Area A</span><span>Validation MAE 2.58 mm · 12-day steps</span></div>
+  </nav>
+  <sc-if value="{{ rankLeft }}" hint-placeholder-val="{{ true }}">
+  <section aria-label="Fastest-moving reliable pixels" style="flex:1; min-height:0; display:flex; flex-direction:column; border-radius:14px; background:var(--panel); box-shadow:var(--shadow); overflow:hidden;">
+    <div style="flex:none; display:flex; flex-direction:column; gap:2px; padding:12px 14px 8px;">
+      <span style="font-size:13px; font-weight:600;">Fastest-moving reliable pixels</span>
+      <span style="font-size:11px; color:var(--text-3);">Area {{ area }} · ranked by |velocity|</span>
+    </div>
+    <div style="flex:none; display:grid; grid-template-columns:18px 1fr auto 22px; gap:8px; padding:0 14px 6px; font-size:10px; color:var(--text-3);"><span>#</span><span>Pixel</span><span>mm/yr</span><span>Q</span></div>
+    <div style="flex:1; min-height:0; overflow:auto; padding:0 6px;">
+      <sc-for list="{{ rank }}" as="r" hint-placeholder-count="10">
+        <div role="button" tabIndex="0" aria-pressed="{{ r.on }}" onClick="{{ r.go }}" onKeyDown="{{ r.key }}" style="display:grid; grid-template-columns:18px 1fr auto 22px; align-items:center; gap:8px; height:30px; padding:0 8px; border-radius:8px; background:{{ r.bg }}; font-size:12px; cursor:pointer;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;">
+          <span style="font-size:11px; color:var(--text-3);">{{ r.n }}</span>
+          <span style="font-weight:{{ r.fw }};">{{ r.label }}</span>
+          <span style="display:flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; border-radius:50%; background:{{ r.col }};"></span>{{ r.v }}</span>
+          <span aria-label="{{ r.q }} quality" style="display:flex; align-items:flex-end; gap:1px; height:11px;"><span style="width:3px; height:5px; background:{{ r.q1 }};"></span><span style="width:3px; height:8px; background:{{ r.q2 }};"></span><span style="width:3px; height:11px; background:{{ r.q3 }};"></span></span>
+        </div>
+      </sc-for>
+    </div>
+    <a href="{{ rankCsv }}" download="" style="flex:none; display:flex; align-items:center; justify-content:space-between; height:40px; padding:0 14px; border-top:1px solid var(--border); font-size:12px; font-weight:500; text-decoration:none;" style-hover="background:var(--hover);">Download CSV (top 100)<span style="font-family:'Material Symbols Rounded'; font-size:16px;">download</span></a>
+  </section>
+  </sc-if>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ noteOpen }}" hint-placeholder-val="{{ true }}">
+    <div style="position:absolute; left:28px; bottom:96px; width:200px; display:flex; flex-direction:column; gap:6px; padding:10px 12px 12px; border-radius:4px; background:var(--note); color:var(--note-ink); box-shadow:0 1px 2px rgba(0,0,0,0.06), 0 10px 24px rgba(0,0,0,0.08);">
+      <div style="display:flex; align-items:center; justify-content:space-between;"><span style="font-size:12px; font-weight:600;">Screening checklist</span><button onClick="{{ closeNote }}" aria-label="Close checklist" style="width:18px; height:18px; display:flex; align-items:center; justify-content:center; border:0; background:transparent; color:var(--note-ink); cursor:pointer;"><span style="font-family:'Material Symbols Rounded'; font-size:15px;">close</span></button></div>
+      <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="6">
+        <button onClick="{{ c.go }}" style="display:flex; align-items:center; gap:8px; padding:2px 0; border:0; background:transparent; color:var(--note-ink); font-size:12px; cursor:pointer; text-align:left; opacity:{{ c.op }};">
+          <span style="width:14px; height:14px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:3px; border:1px solid var(--note-ink); background:{{ c.box }}; color:var(--note); font-family:'Material Symbols Rounded'; font-size:12px; font-weight:600;">{{ c.mark }}</span>
+          <span style="text-decoration:{{ c.td }};">{{ c.l }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <div data-cr="map" style="position:absolute; left:{{ mapLeft }}px; right:392px; top:56px; bottom:92px; border-radius:32px; overflow:hidden; background:var(--map-bg); box-shadow:var(--lift); user-select:none; touch-action:none;">
+    <div aria-hidden="true" style="position:absolute; inset:0;">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="0"><img src="{{ t.base }}" alt="" draggable="false" style="position:absolute; left:{{ t.x }}px; top:{{ t.y }}px; width:{{ t.s }}px; height:{{ t.s }}px;"></sc-for>
+    </div>
+    <div aria-hidden="true" style="position:absolute; inset:0; mix-blend-mode:var(--hill-blend); opacity:var(--hill-op);">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="0"><img src="{{ t.hill }}" alt="" draggable="false" style="position:absolute; left:{{ t.x }}px; top:{{ t.y }}px; width:{{ t.s }}px; height:{{ t.s }}px;"></sc-for>
+    </div>
+    <div aria-hidden="true" style="position:absolute; left:{{ ext.x }}px; top:{{ ext.y }}px; width:{{ ext.w }}px; height:{{ ext.h }}px; border:1px dashed var(--text-3); border-radius:6px; opacity:0.5; pointer-events:none;"></div>
+    <canvas data-cr="canvas" onPointerDown="{{ onMapDown }}" onPointerMove="{{ onMapMove }}" onPointerUp="{{ onMapUp }}" onPointerLeave="{{ onMapLeave }}" style="position:absolute; inset:0; width:100%; height:100%; cursor:{{ mapCursor }};"></canvas>
+    <div aria-hidden="true" style="position:absolute; inset:0; pointer-events:none; opacity:0.9;">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="0"><img src="{{ t.ref }}" alt="" draggable="false" style="position:absolute; left:{{ t.x }}px; top:{{ t.y }}px; width:{{ t.s }}px; height:{{ t.s }}px;"></sc-for>
+    </div>
+
+    <sc-if value="{{ showRings }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ rings }}" as="r" hint-placeholder-count="0">
+        <div style="position:absolute; left:{{ r.x }}px; top:{{ r.y }}px; width:{{ r.d }}px; height:{{ r.d }}px; transform:translate(-50%,-50%); border-radius:50%; border:{{ r.bw }}px {{ r.bs }} {{ r.c }}; background:{{ r.fill }}; pointer-events:none;"></div>
+        <button onClick="{{ r.go }}" style="position:absolute; left:{{ r.x }}px; top:{{ r.ly }}px; transform:translate(-50%,-100%); display:flex; align-items:center; gap:6px; height:24px; padding:0 9px; border:0; border-radius:999px; background:{{ r.lbg }}; color:{{ r.lfg }}; font-size:11px; font-weight:500; white-space:nowrap; cursor:pointer; box-shadow:var(--shadow);" style-focus="outline:2px solid var(--sel); outline-offset:1px;"><span style="width:6px; height:6px; border-radius:50%; background:{{ r.c }};"></span>{{ r.label }}</button>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{ showPoly }}" hint-placeholder-val="{{ false }}">
+      <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;"><path d="{{ polyPath }}" fill="var(--sel-soft)" stroke="var(--sel)" stroke-width="2" stroke-linejoin="round" stroke-dasharray="{{ polyDash }}"></path></svg>
+      <sc-for list="{{ polyVerts }}" as="v" hint-placeholder-count="0"><div style="position:absolute; left:{{ v.x }}px; top:{{ v.y }}px; width:{{ v.d }}px; height:{{ v.d }}px; transform:translate(-50%,-50%); border-radius:50%; background:var(--panel); border:2px solid var(--sel); pointer-events:none;"></div></sc-for>
+      <sc-if value="{{ polyLabel.show }}" hint-placeholder-val="{{ false }}"><div style="position:absolute; left:{{ polyLabel.x }}px; top:{{ polyLabel.y }}px; transform:translate(-50%,-50%); padding:3px 10px; border-radius:999px; background:var(--sel); color:#ffffff; font-size:12px; font-weight:500; white-space:nowrap; pointer-events:none;">{{ polyLabel.text }}</div></sc-if>
+    </sc-if>
+
+    <sc-if value="{{ drawing }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; left:50%; top:16px; transform:translateX(-50%); display:flex; align-items:center; gap:12px; height:38px; padding:0 6px 0 14px; border-radius:999px; background:var(--accent); color:var(--accent-ink); box-shadow:var(--shadow); white-space:nowrap;">
+        <span>Click to add points · click the first point to close</span>
+        <button onClick="{{ cancelDraw }}" style="height:28px; padding:0 12px; border:0; border-radius:999px; background:rgba(127,127,127,0.3); color:var(--accent-ink); cursor:pointer;">Cancel</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ mapTip.show }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute; left:{{ mapTip.left }}px; top:{{ mapTip.top }}px; pointer-events:none; display:flex; flex-direction:column; gap:2px; padding:8px 10px; border-radius:10px; background:var(--panel); box-shadow:var(--shadow); font-size:12px; white-space:nowrap;">
+        <span style="font-weight:600;">Pixel {{ mapTip.label }}</span>
+        <span style="display:flex; align-items:center; gap:6px; color:var(--text-2);"><span style="width:8px; height:8px; border-radius:50%; background:{{ mapTip.col }};"></span>{{ mapTip.v }}</span>
+        <span style="color:var(--text-3);">{{ mapTip.q }}</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showTopRow }}" hint-placeholder-val="{{ true }}">
+      <div style="position:absolute; left:16px; top:16px; display:flex; align-items:center; gap:8px;">
+        <div style="display:flex; align-items:center; height:36px; padding:0 4px; border-radius:999px; background:var(--glass); box-shadow:var(--shadow); backdrop-filter:blur(10px);">
+          <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+            <div style="display:flex; align-items:baseline; gap:5px; padding:0 10px; border-left:{{ k.bl }};"><span style="font-weight:600; color:{{ k.c }};">{{ k.v }}</span><span style="font-size:11px; color:var(--text-3);">{{ k.l }}</span></div>
+          </sc-for>
+        </div>
+        <div role="radiogroup" aria-label="Map layer" style="display:flex; height:36px; align-items:center; padding:3px; border-radius:999px; background:var(--glass); box-shadow:var(--shadow); backdrop-filter:blur(10px);">
+          <button role="radio" aria-checked="{{ mdV.sel }}" onClick="{{ mdV.go }}" style="height:30px; padding:0 12px; border:0; border-radius:999px; background:{{ mdV.bg }}; color:{{ mdV.fg }}; font-weight:500; cursor:pointer;">Velocity</button>
+          <button role="radio" aria-checked="{{ mdC.sel }}" onClick="{{ mdC.go }}" style="height:30px; padding:0 12px; border:0; border-radius:999px; background:{{ mdC.bg }}; color:{{ mdC.fg }}; font-weight:500; cursor:pointer;">Cumulative</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="position:absolute; right:16px; top:16px; display:flex; flex-direction:column; gap:2px; padding:3px; border-radius:14px; background:var(--glass); box-shadow:var(--shadow); backdrop-filter:blur(10px);">
+      <button onClick="{{ zoomIn }}" aria-label="Zoom in" style="width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:transparent; cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:18px;">add</span></button>
+      <button onClick="{{ zoomOut }}" aria-label="Zoom out" style="width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:transparent; cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:18px;">remove</span></button>
+      <button onClick="{{ fitView }}" aria-label="Fit study area" style="width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:transparent; cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:18px;">fit_screen</span></button>
+      <button onClick="{{ startDraw }}" aria-label="Draw an area" title="Draw an area" style="width:30px; height:30px; display:flex; align-items:center; justify-content:center; border:0; border-radius:10px; background:{{ drawBtnBg }}; color:{{ drawBtnFg }}; cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:18px;">polyline</span></button>
+    </div>
+
+    <div style="position:absolute; left:16px; bottom:16px; display:flex; flex-direction:column; gap:4px; width:200px; padding:10px 12px; border-radius:14px; background:var(--glass); box-shadow:var(--shadow); backdrop-filter:blur(10px); font-size:10px; color:var(--text-3);">
+      <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:var(--text); font-weight:500;">{{ lg.unit }}</span><span>away · toward</span></div>
+      <div style="height:6px; border-radius:3px; background:{{ lg.grad }};"></div>
+      <div style="display:flex; justify-content:space-between;"><span>{{ lg.lo }}</span><span>0</span><span>{{ lg.hi }}</span></div>
+    </div>
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div role="status" style="position:absolute; left:50%; top:45%; transform:translate(-50%,-50%); padding:12px 18px; border-radius:999px; background:var(--panel); box-shadow:var(--shadow); color:var(--text-2);">Loading pixels for Area {{ area }}…</div></sc-if>
+    <span style="position:absolute; right:20px; bottom:12px; font-size:10px; color:var(--text-3);">Basemap: Esri, HERE, Garmin, © OpenStreetMap contributors</span>
+  </div>
+
+  <div style="position:absolute; left:{{ footLeft }}px; right:400px; bottom:10px; display:flex; flex-direction:column; gap:2px; font-size:11px; line-height:1.45; color:var(--text-3); text-align:center; text-wrap:balance;">
+    <span><strong style="font-weight:600; color:var(--text-2);">Disclaimer.</strong> Screening and prioritisation only; not a substitute for GNSS, field inspection, engineering assessment or official hazard monitoring. Cryon does not predict earthquakes, eruptions or infrastructure failure.</span>
+    <span>Values are along the satellite line of sight (LOS), not vertical · Data period {{ period }} · Ground-motion time series: CNES / FLATSIM (GEODES, CC BY-NC 4.0), derived from Copernicus Sentinel-1 data. Non-commercial use only.</span>
+  </div>
+
+
+
+  <div style="position:absolute; right:24px; top:56px; width:344px; display:flex; flex-direction:column; gap:12px; padding:14px 16px 12px; border-radius:18px; background:var(--panel); box-shadow:var(--shadow);">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width:40px; height:40px; flex:none; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:var(--accent); color:var(--accent-ink); cursor:pointer;" style-focus="outline:2px solid var(--sel); outline-offset:2px;"><span style="font-family:'Material Symbols Rounded'; font-size:22px; font-variation-settings:'FILL' 1;">{{ playIcon }}</span></button>
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25;">
+        <span style="font-size:17px; font-weight:600; letter-spacing:-0.01em;">{{ tl.date }}</span>
+        <span style="font-size:12px; color:var(--text-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ tl.title }} · {{ tl.ep }}/{{ tl.n }}</span>
+      </div>
+      <button onClick="{{ cycleSpeed }}" style="height:28px; min-width:38px; border:0; border-radius:999px; background:var(--hover); font-size:12px; font-weight:500; cursor:pointer;">{{ tl.speed }}</button>
+      <button onClick="{{ resetTl }}" aria-label="Back to velocity" title="Back to velocity" style="width:28px; height:28px; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:var(--hover); cursor:pointer;"><span style="font-family:'Material Symbols Rounded'; font-size:16px;">restart_alt</span></button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:4px;">
+      <div data-cr="track" onPointerDown="{{ onTrackDown }}" onPointerMove="{{ onTrackMove }}" onPointerUp="{{ onTrackUp }}" style="position:relative; height:14px; cursor:pointer; touch-action:none;">
+        <div style="position:absolute; left:0; right:0; top:5px; height:4px; border-radius:2px; background:var(--active);"></div>
+        <div style="position:absolute; left:0; width:{{ tl.pct }}%; top:5px; height:4px; border-radius:2px; background:var(--text);"></div>
+        <div style="position:absolute; left:{{ tl.pct }}%; top:0; width:14px; height:14px; transform:translateX(-50%); border-radius:50%; background:var(--panel); border:2px solid var(--text);"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-3);"><span>{{ tl.start }}</span><span>{{ tl.end }}</span></div>
+    </div>
+  </div>
+
+  <div style="position:absolute; right:24px; top:188px; bottom:92px; width:344px; display:flex; flex-direction:column; justify-content:flex-start; pointer-events:none;">
+    <sc-if value="{{ showRankRight }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:flex; flex-direction:column; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:hidden;">
+        <div style="flex:none; display:flex; flex-direction:column; gap:4px; padding:14px 16px 10px;">
+          <span style="font-size:15px; font-weight:600;">Fastest-moving reliable pixels</span>
+          <span style="font-size:12px; color:var(--text-3); text-wrap:pretty;">Click a point on the map to see its history, backtest and forecast, or pick one below.</span>
+        </div>
+        <div style="flex:none; display:grid; grid-template-columns:22px 1fr 88px 56px; gap:8px; padding:6px 22px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); font-size:11px; color:var(--text-3);"><span>#</span><span>Pixel</span><span style="text-align:right;">mm/yr</span><span>Quality</span></div>
+        <div style="flex:1; min-height:0; overflow:auto; padding:4px 6px;">
+          <sc-for list="{{ rank }}" as="r" hint-placeholder-count="10">
+            <div role="button" tabIndex="0" onClick="{{ r.go }}" onKeyDown="{{ r.key }}" style="display:grid; grid-template-columns:22px 1fr 88px 56px; align-items:center; gap:8px; height:34px; padding:0 16px; border-radius:10px; font-size:13px; cursor:pointer;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;">
+              <span style="font-size:11px; color:var(--text-3);">{{ r.n }}</span>
+              <span style="font-weight:500;">{{ r.label }}</span>
+              <span style="display:flex; align-items:center; justify-content:flex-end; gap:6px;"><span style="width:8px; height:8px; border-radius:50%; background:{{ r.col }};"></span>{{ r.v }}</span>
+              <span style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-2);"><span style="display:flex; align-items:flex-end; gap:1px; height:11px;"><span style="width:3px; height:5px; background:{{ r.q1 }};"></span><span style="width:3px; height:8px; background:{{ r.q2 }};"></span><span style="width:3px; height:11px; background:{{ r.q3 }};"></span></span>{{ r.q }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <a href="{{ rankCsv }}" download="" style="flex:none; display:flex; align-items:center; justify-content:space-between; height:44px; padding:0 16px; border-top:1px solid var(--border); font-size:12px; font-weight:500; text-decoration:none;" style-hover="background:var(--hover);">Download CSV (top 100)<span style="font-family:'Material Symbols Rounded'; font-size:16px;">download</span></a>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showRankPage }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:flex; flex-direction:column; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:hidden;">
+        <div style="flex:none; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:14px 16px 12px;">
+          <div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:15px; font-weight:600;">Fastest-moving reliable pixels</span><span style="font-size:12px; color:var(--text-3);">Area {{ area }} · {{ relCount }} reliable · ranked by |velocity|</span></div>
+          <a href="{{ rankCsv }}" download="" title="Download CSV (top 100)" style="flex:none; display:flex; align-items:center; gap:4px; height:28px; padding:0 10px; border-radius:999px; background:var(--hover); font-size:12px; font-weight:500; text-decoration:none;"><span style="font-family:'Material Symbols Rounded'; font-size:15px;">download</span>CSV</a>
+        </div>
+        <div style="flex:1; min-height:0; overflow:auto; padding:0 6px 6px;">
+          <sc-for list="{{ rankRich }}" as="r" hint-placeholder-count="8">
+            <div role="button" tabIndex="0" onClick="{{ r.go }}" onKeyDown="{{ r.key }}" style="display:flex; align-items:center; gap:12px; padding:10px; border-radius:12px; cursor:pointer;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;">
+              <span style="width:22px; flex:none; font-size:11px; color:var(--text-3);">{{ r.n }}</span>
+              <span style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;">
+                <span style="display:flex; align-items:center; gap:6px;"><span style="font-weight:600;">{{ r.label }}</span><span style="padding:0 6px; border-radius:999px; border:1px {{ r.bs }} var(--border-2); font-size:10px; color:var(--text-2);">{{ r.block }}</span></span>
+                <span style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-3); white-space:nowrap; overflow:hidden;"><span title="{{ r.q }} quality" style="display:flex; align-items:flex-end; gap:1px; height:10px; flex:none;"><span style="width:3px; height:4px; background:{{ r.q1 }};"></span><span style="width:3px; height:7px; background:{{ r.q2 }};"></span><span style="width:3px; height:10px; background:{{ r.q3 }};"></span></span><span style="overflow:hidden; text-overflow:ellipsis;">{{ r.coords }}</span></span>
+              </span>
+              <svg width="44" height="24" style="flex:none; overflow:visible;"><path d="{{ r.spark }}" fill="none" stroke="{{ r.col }}" stroke-width="1.5"></path></svg>
+              <span style="width:52px; flex:none; text-align:right; font-weight:600; color:{{ r.vc }};">{{ r.v }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:grid; align-content:start; gap:16px; padding:16px; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:auto;">
+        <div style="display:flex; flex-direction:column; gap:4px;">
+          <span style="font-size:12px; color:var(--text-3);">Area {{ area }} overview · {{ areaName }}</span>
+          <span style="font-size:15px; font-weight:500; text-wrap:pretty;">Click a point on the map to see its history, backtest and forecast.</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <sc-for list="{{ ov.kpis }}" as="k" hint-placeholder-count="3"><div style="display:flex; flex-direction:column; padding:8px 10px; border-radius:12px; background:var(--panel-2);"><span style="font-size:11px; color:var(--text-3);">{{ k.l }}</span><span style="font-size:16px; font-weight:600; color:{{ k.c }};">{{ k.v }}</span><span style="font-size:10px; color:var(--text-3);">{{ k.u }}</span></div></sc-for>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="font-weight:600;">Velocity distribution</span><span style="color:var(--text-3);">reliable pixels · mm/yr</span></div>
+          <div style="position:relative; height:72px; display:flex; align-items:flex-end; gap:2px;">
+            <sc-for list="{{ ov.hist }}" as="b" hint-placeholder-count="22"><div title="{{ b.t }}" style="flex:1; height:{{ b.h }}%; min-height:{{ b.mh }}px; background:{{ b.c }}; border-radius:3px;"></div></sc-for>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-3);"><span>−30</span><span>−20</span><span>−10</span><span>0</span><span>+10</span></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <div style="display:flex; justify-content:space-between; padding-bottom:4px; font-size:12px;"><span style="font-weight:600;">Top hotspots</span><button onClick="{{ ov.allHs }}" style="border:0; background:transparent; padding:0; font-size:12px; color:var(--text-3); cursor:pointer;">View all</button></div>
+          <sc-for list="{{ ov.hs }}" as="h" hint-placeholder-count="3">
+            <button onClick="{{ h.go }}" style="display:flex; align-items:center; gap:10px; height:36px; padding:0 8px; margin:0 -8px; border:0; border-radius:10px; background:transparent; cursor:pointer; text-align:left;" style-hover="background:var(--hover);">
+              <span style="width:8px; height:8px; border-radius:50%; background:{{ h.col }};"></span><span style="font-size:11px; color:var(--text-3);">{{ h.id }}</span><span style="font-weight:500;">{{ h.name }}</span><span style="margin-left:auto; font-size:12px;">{{ h.v }}</span><span style="font-family:'Material Symbols Rounded'; font-size:16px; color:var(--text-3);">chevron_right</span>
+            </button>
+          </sc-for>
+        </div>
+        <span style="font-size:11px; color:var(--text-3);">Tip: press ⌘K to search a place, pixel number or coordinates.</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showPxCard }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:grid; align-content:start; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:auto;">
+        <div style="display:flex; flex-direction:column; gap:4px; padding:14px 16px 10px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="padding:1px 8px; border-radius:999px; border:1px {{ s.splitBs }} var(--border-2); font-size:11px; color:var(--text-2);">{{ s.split }}</span>
+            <sc-if value="{{ s.reliable }}" hint-placeholder-val="{{ false }}"><span style="padding:1px 8px; border-radius:999px; background:var(--sel-soft); color:var(--sel); font-size:11px; font-weight:500;">reliable</span></sc-if>
+            <button onClick="{{ clearSel }}" aria-label="Close pixel details" style="margin-left:auto; width:24px; height:24px; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:transparent; color:var(--text-3); cursor:pointer;" style-hover="background:var(--hover);"><span style="font-family:'Material Symbols Rounded'; font-size:17px;">close</span></button>
+          </div>
+          <span style="font-size:15px; font-weight:600;">Pixel {{ s.label }}</span>
+          <span style="font-size:12px; color:var(--text-3);">{{ s.where }}</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; padding:0 16px 14px;">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between;">
+            <span style="font-size:28px; font-weight:600; letter-spacing:-0.03em; color:{{ s.vc }};">{{ s.v }}<span style="margin-left:4px; font-size:12px; font-weight:400; letter-spacing:0; color:var(--text-3);">mm/yr LOS</span></span>
+            <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2);"><span aria-hidden="true" style="display:flex; align-items:flex-end; gap:1px;"><span style="width:3px; height:5px; background:{{ s.q1 }};"></span><span style="width:3px; height:8px; background:{{ s.q2 }};"></span><span style="width:3px; height:11px; background:{{ s.q3 }};"></span></span>{{ s.quality }} quality</span>
+          </div>
+          <div role="tablist" style="display:flex; padding:3px; border-radius:999px; background:var(--hover);">
+            <button role="tab" aria-selected="{{ tbB.sel }}" onClick="{{ tbB.go }}" style="flex:1; height:28px; border:0; border-radius:999px; background:{{ tbB.bg }}; color:{{ tbB.fg }}; box-shadow:{{ tbB.sh }}; font-weight:500; cursor:pointer;">Historical backtest</button>
+            <button role="tab" aria-selected="{{ tbF.sel }}" onClick="{{ tbF.go }}" style="flex:1; height:28px; border:0; border-radius:999px; background:{{ tbF.bg }}; color:{{ tbF.fg }}; box-shadow:{{ tbF.sh }}; font-weight:500; cursor:pointer;">Forecast</button>
+          </div>
+          <div data-cr="chart" onMouseMove="{{ onChartMove }}" onMouseLeave="{{ onChartLeave }}" style="position:relative; height:190px;">
+            <svg width="312" height="190" style="position:absolute; inset:0; overflow:visible;">
+              <path d="{{ ch.grid }}" fill="none" style="stroke:var(--border);"></path>
+              <path d="{{ ch.zero }}" fill="none" style="stroke:var(--border-2);"></path>
+              <path d="{{ ch.origin }}" fill="none" stroke-dasharray="2 3" style="stroke:var(--text-3);"></path>
+              <path d="{{ ch.band }}" style="fill:var(--fc-band);"></path>
+              <path d="{{ ch.obs }}" fill="none" stroke-width="1.5" stroke-linejoin="round" style="stroke:var(--obs);"></path>
+              <path d="{{ ch.filled }}" stroke-width="1.2" style="fill:var(--panel); stroke:var(--base);"></path>
+              <path d="{{ ch.base }}" fill="none" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" style="stroke:var(--base);"></path>
+              <path d="{{ ch.model }}" fill="none" stroke-width="2" stroke-dasharray="{{ ch.dash }}" style="stroke:var(--fc);"></path>
+              <path d="{{ ch.dots }}" stroke-width="1" style="fill:var(--fc); stroke:var(--panel);"></path>
+              <path d="{{ ch.diam }}" stroke-width="1" style="fill:var(--obs); stroke:var(--panel);"></path>
+              <path d="{{ ch.hover }}" fill="none" style="stroke:var(--text-3);"></path>
+            </svg>
+            <sc-for list="{{ ch.yt }}" as="t" hint-placeholder-count="0"><span style="position:absolute; left:0; width:26px; text-align:right; top:{{ t.y }}px; transform:translateY(-50%); font-size:10px; color:var(--text-3);">{{ t.l }}</span></sc-for>
+            <sc-for list="{{ ch.xt }}" as="t" hint-placeholder-count="0"><span style="position:absolute; top:176px; left:{{ t.x }}px; transform:translateX(-50%); font-size:10px; color:var(--text-3);">{{ t.l }}</span></sc-for>
+            <sc-if value="{{ ch.hasOrigin }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-4px; left:{{ ch.ox }}px; transform:translateX(-100%); padding-right:5px; font-size:10px; color:var(--text-2); white-space:nowrap;">origin {{ ch.originDate }}</span></sc-if>
+            <sc-if value="{{ tip.show }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute; top:12px; left:{{ tip.left }}px; width:176px; pointer-events:none; display:flex; flex-direction:column; gap:3px; padding:8px 10px; border-radius:10px; background:var(--panel); box-shadow:var(--lift); font-size:11px;">
+                <span style="font-weight:600; font-size:12px;">{{ tip.date }}</span>
+                <sc-for list="{{ tip.rows }}" as="r" hint-placeholder-count="0"><span style="display:flex; justify-content:space-between; gap:8px; color:var(--text-2);"><span style="display:flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; border-radius:2px; background:{{ r.c }};"></span>{{ r.k }}</span><span style="color:var(--text);">{{ r.v }}</span></span></sc-for>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{ hasF }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:var(--text-2);">
+              <span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:2px; background:var(--obs);"></span>observed (LOS)</span>
+              <span style="display:flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; border-radius:50%; border:1.2px solid var(--base);"></span>filled (carried forward)</span>
+              <span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:2px; background:var(--fc);"></span>{{ modelLegend }}</span>
+              <span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:8px; background:var(--fc-band);"></span>90% range</span>
+              <span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; border-top:2px dotted var(--base);"></span>baseline</span>
+              <sc-if value="{{ isBacktest }}" hint-placeholder-val="{{ true }}"><span style="display:flex; align-items:center; gap:5px;"><span style="width:7px; height:7px; background:var(--obs); transform:rotate(45deg);"></span>observed later</span></sc-if>
+            </div>
+            <p style="margin:0; font-size:12px; color:var(--text-2); text-wrap:pretty;">{{ caption }}</p>
+          </sc-if>
+          <sc-if value="{{ noF }}" hint-placeholder-val="{{ false }}">
+            <div role="note" style="display:flex; gap:8px; padding:10px 12px; border-radius:12px; background:var(--panel-2); font-size:12px; color:var(--text-2);"><span style="font-family:'Material Symbols Rounded'; font-size:18px; color:var(--text-3);">info</span><span><strong style="font-weight:600; color:var(--text);">No {{ noFWhat }}: insufficient valid data.</strong> {{ noFDetail }}</span></div>
+          </sc-if>
+          <sc-if value="{{ isB }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; gap:8px; padding:8px 10px; border-radius:12px; background:var(--panel-2); font-size:12px; color:var(--text-2);"><span style="font-family:'Material Symbols Rounded'; font-size:16px;">swap_horiz</span>Area B uses the model trained on A without fine-tuning.</div>
+          </sc-if>
+        </div>
+        <div style="display:flex; flex-direction:column; padding:6px 0; border-top:1px solid var(--border);">
+          <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="4"><div style="display:flex; align-items:center; gap:10px; height:30px; padding:0 16px; font-size:12px;"><span style="width:84px; color:var(--text-3);">{{ r.k }}</span><span>{{ r.v }}</span></div></sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showHsList }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:grid; align-content:start; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:auto;">
+        <div style="display:flex; flex-direction:column; gap:10px; padding:14px 14px 10px;">
+          <div style="display:flex; align-items:baseline; justify-content:space-between;"><span style="font-size:15px; font-weight:600;">Hotspots</span><span style="font-size:12px; color:var(--text-3);">{{ hsCount }} clusters · Area {{ area }}</span></div>
+          <div style="display:flex; padding:3px; border-radius:999px; background:var(--hover);">
+            <sc-for list="{{ hsFilters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.go }}" style="flex:1; height:26px; border:0; border-radius:999px; background:{{ f.bg }}; color:{{ f.fg }}; font-weight:500; box-shadow:{{ f.sh }}; cursor:pointer;">{{ f.l }}</button></sc-for>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; padding:0 6px 6px;">
+          <sc-for list="{{ hsList }}" as="h" hint-placeholder-count="5">
+            <button onClick="{{ h.go }}" style="width:100%; display:flex; align-items:center; gap:12px; padding:10px; border:0; border-radius:12px; background:transparent; cursor:pointer; text-align:left;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;">
+              <span style="flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;">
+                <span style="display:flex; align-items:baseline; gap:8px;"><span style="font-size:11px; color:var(--text-3);">{{ h.id }}</span><span style="font-weight:500;">{{ h.name }}</span></span>
+                <span style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-3);"><span style="display:flex; align-items:center; gap:5px; color:var(--text);"><span style="width:7px; height:7px; border-radius:50%; background:{{ h.col }};"></span>{{ h.v }} mm/yr</span><span>{{ h.km }} km²</span><span>{{ h.n }} px</span></span>
+              </span>
+              <svg width="52" height="22" style="flex:none; overflow:visible;"><path d="{{ h.spark }}" fill="none" stroke="{{ h.col }}" stroke-width="1.6"></path></svg>
+            </button>
+          </sc-for>
+        </div>
+        <div style="padding:10px 16px 14px; font-size:11px; color:var(--text-3);">Reliable pixels with |v| ≥ 5 mm/yr, grouped within each zone.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showHsCard }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:grid; align-content:start; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:auto;">
+        <div style="display:flex; flex-direction:column; gap:4px; padding:12px 16px 10px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button onClick="{{ hsBack }}" style="display:flex; align-items:center; gap:2px; height:26px; padding:0 8px 0 4px; border:0; border-radius:999px; background:var(--hover); font-size:12px; cursor:pointer;"><span style="font-family:'Material Symbols Rounded'; font-size:17px;">chevron_left</span>All hotspots</button>
+            <span style="margin-left:auto; padding:1px 8px; border-radius:999px; background:{{ hc.kindBg }}; color:{{ hc.kindFg }}; font-size:11px; font-weight:500;">{{ hc.kind }}</span>
+          </div>
+          <span style="margin-top:4px; font-size:15px; font-weight:600;">{{ hc.id }} · {{ hc.name }}</span>
+          <span style="font-size:12px; color:var(--text-3);">{{ hc.coords }}</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; padding:0 16px 12px;">
+          <span style="font-size:28px; font-weight:600; letter-spacing:-0.03em; color:{{ hc.vc }};">{{ hc.v }}<span style="margin-left:4px; font-size:12px; font-weight:400; letter-spacing:0; color:var(--text-3);">mm/yr mean</span></span>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            <sc-for list="{{ hc.kpis }}" as="k" hint-placeholder-count="3"><div style="display:flex; flex-direction:column; padding:8px 10px; border-radius:12px; background:var(--panel-2);"><span style="font-size:11px; color:var(--text-3);">{{ k.l }}</span><span style="font-size:14px; font-weight:600;">{{ k.v }}</span></div></sc-for>
+          </div>
+          <div style="position:relative; height:160px;">
+            <svg width="312" height="160" style="position:absolute; inset:0; overflow:visible;">
+              <path d="{{ cHs.grid }}" fill="none" style="stroke:var(--border);"></path>
+              <path d="{{ cHs.iqr }}" style="fill:var(--sel-soft);"></path>
+              <path d="{{ cHs.band }}" style="fill:var(--fc-band);"></path>
+              <path d="{{ cHs.obs }}" fill="none" stroke-width="1.6" style="stroke:var(--obs);"></path>
+              <path d="{{ cHs.base }}" fill="none" stroke-width="1.5" stroke-dasharray="1.5 3" stroke-linecap="round" style="stroke:var(--base);"></path>
+              <path d="{{ cHs.model }}" fill="none" stroke-width="2" stroke-dasharray="5 3" style="stroke:var(--fc);"></path>
+              <path d="{{ cHs.origin }}" fill="none" stroke-dasharray="2 3" style="stroke:var(--text-3);"></path>
+            </svg>
+            <sc-for list="{{ cHs.yt }}" as="t" hint-placeholder-count="0"><span style="position:absolute; left:0; width:26px; text-align:right; top:{{ t.y }}px; transform:translateY(-50%); font-size:10px; color:var(--text-3);">{{ t.l }}</span></sc-for>
+            <sc-for list="{{ cHs.xt }}" as="t" hint-placeholder-count="0"><span style="position:absolute; top:146px; left:{{ t.x }}px; transform:translateX(-50%); font-size:10px; color:var(--text-3);">{{ t.l }}</span></sc-for>
+          </div>
+          <p style="margin:0; font-size:12px; color:var(--text-2); text-wrap:pretty;">{{ hc.caption }}</p>
+        </div>
+        <div style="display:flex; flex-direction:column; padding:0 6px 10px;">
+          <span style="padding:4px 10px 6px; font-size:12px; font-weight:600;">Fastest members</span>
+          <sc-for list="{{ hc.members }}" as="m" hint-placeholder-count="5">
+            <button onClick="{{ m.go }}" style="display:flex; align-items:center; gap:10px; height:32px; padding:0 10px; border:0; border-radius:10px; background:transparent; cursor:pointer; text-align:left; font-size:12px;" style-hover="background:var(--hover);" style-focus="outline:2px solid var(--sel); outline-offset:-2px;"><span style="width:7px; height:7px; border-radius:50%; background:{{ m.c }};"></span><span style="font-weight:500;">{{ m.label }}</span><span style="color:var(--text-3);">{{ m.q }}</span><span style="margin-left:auto;">{{ m.v }}</span><span style="font-family:'Material Symbols Rounded'; font-size:16px; color:var(--text-3);">chevron_right</span></button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ showAreaCard }}" hint-placeholder-val="{{ false }}">
+      <div style="pointer-events:auto; max-height:100%; display:grid; align-content:start; gap:14px; padding:14px 16px 16px; border-radius:18px; background:var(--panel); box-shadow:var(--shadow); overflow:auto;">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+          <div style="display:flex; flex-direction:column; gap:2px;"><span style="font-size:15px; font-weight:600;">{{ ar.name }}</span><span style="font-size:12px; color:var(--text-3);">{{ ar.sub }}</span></div>
+          <button onClick="{{ startDraw }}" style="display:flex; align-items:center; gap:4px; height:28px; padding:0 10px; border:0; border-radius:999px; background:var(--hover); cursor:pointer;"><span style="font-family:'Material Symbols Rounded'; font-size:16px;">edit</span>Redraw</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <sc-for list="{{ ar.kpis }}" as="k" hint-placeholder-count="6">
+            <div style="display:flex; flex-direction:column; padding:8px 10px; border-radius:12px; background:var(--panel-2);"><span style="font-size:11px; color:var(--text-3);">{{ k.l }}</span><span style="font-size:16px; font-weight:600; color:{{ k.c }};">{{ k.v }}</span><span style="font-size:10px; color:var(--text-3);">{{ k.u }}</span></div>
+          </sc-for>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="font-weight:600;">Velocity distribution</span><span style="color:var(--text-3);">reliable · mm/yr</span></div>
+          <div style="position:relative; height:84px; display:flex; align-items:flex-end; gap:2px;">
+            <sc-for list="{{ ar.hist }}" as="b" hint-placeholder-count="20"><div title="{{ b.t }}" style="flex:1; height:{{ b.h }}%; min-height:{{ b.mh }}px; background:{{ b.c }}; border-radius:3px;"></div></sc-for>
+            <div style="position:absolute; left:{{ ar.meanPct }}%; top:0; bottom:0; border-left:1.5px dashed var(--text);"></div>
+            <span style="position:absolute; left:{{ ar.meanPct }}%; top:-2px; transform:translateX(6px); font-size:11px; font-weight:500;">mean {{ ar.mean }}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-3);"><sc-for list="{{ ar.ticks }}" as="t" hint-placeholder-count="5"><span>{{ t }}</span></sc-for></div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px;"><span style="font-weight:600;">Area mean, cumulative</span><span style="color:var(--text-3);">mm LOS</span></div>
+          <div style="position:relative; height:140px;">
+            <svg width="300" height="140" style="position:absolute; inset:0; overflow:visible;">
+              <path d="{{ cAr.grid }}" fill="none" style="stroke:var(--border);"></path>
+              <path d="{{ cAr.iqr }}" style="fill:var(--sel-soft);"></path>
+              <path d="{{ cAr.band }}" style="fill:var(--fc-band);"></path>
+              <path d="{{ cAr.obs }}" fill="none" stroke-width="1.6" style="stroke:var(--obs);"></path>
+              <path d="{{ cAr.model }}" fill="none" stroke-width="2" stroke-dasharray="5 3" style="stroke:var(--fc);"></path>
+              <path d="{{ cAr.now }}" fill="none" stroke-dasharray="2 3" style="stroke:var(--text-3);"></path>
+            </svg>
+            <sc-for list="{{ cAr.yt }}" as="t" hint-placeholder-count="0"><span style="position:absolute; left:0; width:26px; text-align:right; top:{{ t.y }}px; transform:translateY(-50%); font-size:10px; color:var(--text-3);">{{ t.l }}</span></sc-for>
+            <sc-for list="{{ cAr.xt }}" as="t" hint-placeholder-count="0"><span style="position:absolute; top:126px; left:{{ t.x }}px; transform:translateX(-50%); font-size:10px; color:var(--text-3);">{{ t.l }}</span></sc-for>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11px; color:var(--text-2);"><span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:2px; background:var(--obs);"></span>mean</span><span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; height:8px; background:var(--sel-soft);"></span>middle 50%</span><span style="display:flex; align-items:center; gap:5px;"><span style="width:12px; border-top:2px dashed var(--fc);"></span>forecast, 90% range</span></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button onClick="{{ clearPoly }}" style="flex:1; height:34px; border:0; border-radius:999px; background:var(--hover); font-weight:500; cursor:pointer;">Reset</button>
+          <a href="{{ csvHref }}" download="" style="flex:1; height:34px; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:999px; background:var(--accent); color:var(--accent-ink); font-weight:500; text-decoration:none;">Pixels CSV</a>
+        </div>
+      </div>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{ palette }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute; right:24px; bottom:80px; width:344px; max-height:440px; overflow:auto; display:flex; flex-direction:column; padding:6px; border-radius:18px; background:var(--panel); box-shadow:var(--lift); z-index:5;">
+      <sc-for list="{{ pal }}" as="g" hint-placeholder-count="0">
+        <span style="display:block; padding:8px 10px 4px; font-size:11px; color:var(--text-3);">{{ g.title }}</span>
+        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="0">
+          <button onMouseDown="{{ it.go }}" onMouseEnter="{{ it.hover }}" style="width:100%; display:flex; align-items:center; gap:10px; min-height:36px; padding:0 10px; border:0; border-radius:10px; background:{{ it.bg }}; cursor:pointer; text-align:left;">
+            <span style="font-family:'Material Symbols Rounded'; font-size:17px; color:{{ it.ic }};">{{ it.icon }}</span><span style="font-weight:500; white-space:nowrap;">{{ it.label }}</span><span style="margin-left:auto; font-size:11px; color:var(--text-3); white-space:nowrap;">{{ it.right }}</span>
+          </button>
+        </sc-for>
+      </sc-for>
+      <sc-if value="{{ palEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:20px; text-align:center; color:var(--text-3);">No matches. Try a place, a pixel number or “40.7, 47.0”.</div></sc-if>
+    </div>
+  </sc-if>
+
+  <div style="position:absolute; right:24px; bottom:24px; width:344px; height:48px; display:flex; align-items:center; gap:8px; padding:0 6px 0 16px; border-radius:999px; background:var(--panel); box-shadow:var(--shadow); z-index:5;">
+    <input data-cr="pin" value="{{ q }}" onChange="{{ onQ }}" onKeyDown="{{ onQKey }}" onFocus="{{ openPalette }}" onBlur="{{ closePaletteSoon }}" placeholder="Search a place, pixel, hotspot or coordinates" aria-label="Search" style="flex:1; min-width:0; height:100%; border:0; outline:none; background:transparent; font-size:13px;">
+    <span style="padding:0 6px; font-size:11px; color:var(--text-3);">⌘K</span>
+    <button onMouseDown="{{ runFirst }}" aria-label="Go" style="width:36px; height:36px; flex:none; display:flex; align-items:center; justify-content:center; border:0; border-radius:50%; background:var(--accent); color:var(--accent-ink); cursor:pointer;"><span style="font-family:'Material Symbols Rounded'; font-size:19px;">arrow_upward</span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;'light'|'dark'&quot;},&quot;page&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;map&quot;,&quot;hotspots&quot;,&quot;areas&quot;],&quot;default&quot;:&quot;map&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;area&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;A&quot;,&quot;B&quot;],&quot;default&quot;:&quot;A&quot;,&quot;tsType&quot;:&quot;'A'|'B'&quot;},&quot;pixel&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;backtest&quot;,&quot;forecast&quot;],&quot;default&quot;:&quot;backtest&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;mode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;velocity&quot;,&quot;cumulative&quot;],&quot;default&quot;:&quot;velocity&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;palette&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;banner&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
+const xw = lon => (lon + 180) / 360 * 256;
+const yw = lat => (1 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / Math.PI) / 2 * 256;
+const latFromYw = Y => (2 * Math.atan(Math.exp(Math.PI * (1 - 2 * Y / 256))) - Math.PI / 2) * 180 / Math.PI;
+const QOP = { high: 0.95, medium: 0.6, low: 0.28 };
+const fmtV = v => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1);
+const fmtMM = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + ' mm';
+const GRAD = { light: 'linear-gradient(90deg,#b2182b,#d6604d 17%,#f4a582 33%,#d4d4d8 50%,#92c5de 67%,#4393c3 83%,#2166ac)', dark: 'linear-gradient(90deg,#ff5252,#ec7060 17%,#b07068 33%,#52525b 50%,#6084ac 67%,#5298e8 83%,#64b0ff)' };
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= raw) return m * p; return 10 * p; }
+
+function chart(o) {
+  const { W, H } = o, ml = 32, mr = 8, mt = 10, mb = 22, iw = W - ml - mr, ih = H - mt - mb, DAY = 86400000;
+  const f = o.fc;
+  const t1 = Math.max(o.t[o.t.length - 1], f ? f.t[f.t.length - 1] : 0) + 20 * DAY, t0 = o.t0;
+  const idx = []; o.t.forEach((t, i) => { if (t >= t0) idx.push(i); });
+  let ys = idx.map(i => o.y[i]);
+  if (o.iqr) ys = ys.concat(idx.map(i => o.iqr.lo[i]), idx.map(i => o.iqr.hi[i]));
+  if (f) { ys = ys.concat(f.lo, f.hi, f.base, f.model); if (f.obs && o.obsLater) ys = ys.concat(f.obs); }
+  let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo) * 0.06 || 2; lo -= pad; hi += pad;
+  const st = niceStep((hi - lo) / 4), y0 = Math.floor(lo / st) * st, y1 = Math.ceil(hi / st) * st;
+  const sx = t => ml + (t - t0) / (t1 - t0) * iw, sy = v => mt + (y1 - v) / (y1 - y0) * ih;
+  const P = pts => pts.map((p, j) => (j ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
+  const circ = (x, y, r) => `M${(x - r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+  const yt = [], xt = []; let grid = '';
+  for (let v = y0; v <= y1 + 1e-9; v += st) { const y = sy(v); grid += `M${ml} ${y.toFixed(1)}H${W - mr}`; yt.push({ y, l: (v < 0 ? '−' : '') + Math.abs(+v.toFixed(1)) }); }
+  const yr0 = new Date(t0).getUTCFullYear(), yr1 = new Date(t1).getUTCFullYear();
+  for (let yr = yr0; yr <= yr1; yr++) { const t = Date.UTC(yr, 0, 1); if (t > t0 && t < t1) xt.push({ x: sx(t), l: String(yr) }); }
+  const c = { W, H, grid, yt, xt, zero: y0 < 0 && y1 > 0 ? `M${ml} ${sy(0).toFixed(1)}H${W - mr}` : '', obs: P(idx.map(i => [sx(o.t[i]), sy(o.y[i])])),
+    filled: o.filled ? idx.filter(i => o.filled[i]).map(i => circ(sx(o.t[i]), sy(o.y[i]), 2.6)).join('') : '',
+    iqr: '', band: '', model: '', dots: '', base: '', diam: '', origin: '', hover: '', now: '', hasOrigin: false, ox: 0, originDate: '', dash: o.dash || '', mt, mb };
+  if (o.iqr) c.iqr = P(idx.map(i => [sx(o.t[i]), sy(o.iqr.hi[i])]).concat(idx.map(i => [sx(o.t[i]), sy(o.iqr.lo[i])]).reverse())) + 'Z';
+  if (o.nowT) c.now = `M${sx(o.nowT).toFixed(1)} ${mt}V${H - mb}`;
+  const hp = new Map(); idx.forEach(i => hp.set(o.t[i], { t: o.t[i], x: sx(o.t[i]), hi: i }));
+  if (f) {
+    const ft = [f.originT, ...f.t];
+    c.band = P(ft.map((t, j) => [sx(t), sy(j ? f.hi[j - 1] : f.last)]).concat(ft.map((t, j) => [sx(t), sy(j ? f.lo[j - 1] : f.last)]).reverse())) + 'Z';
+    c.model = P(ft.map((t, j) => [sx(t), sy(j ? f.model[j - 1] : f.last)]));
+    c.dots = f.t.map((t, j) => circ(sx(t), sy(f.model[j]), 2.8)).join('');
+    c.base = P(ft.map((t, j) => [sx(t), sy(j ? f.base[j - 1] : f.last)]));
+    if (o.obsLater && f.obs) c.diam = f.t.map((t, j) => { const x = sx(t), y = sy(f.obs[j]); return `M${x.toFixed(1)} ${(y - 4.5).toFixed(1)}L${(x + 4.5).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y + 4.5).toFixed(1)}L${(x - 4.5).toFixed(1)} ${y.toFixed(1)}Z`; }).join('');
+    const ox = sx(f.originT); c.origin = `M${ox.toFixed(1)} ${mt}V${H - mb}`; c.hasOrigin = true; c.ox = ox; c.originDate = f.origin;
+    f.t.forEach((t, j) => { const e = hp.get(t) || { t, x: sx(t) }; e.fj = j; hp.set(t, e); });
+  }
+  c.hpts = [...hp.values()].sort((a, b) => a.t - b.t);
+  return c;
+}
+
+class Component extends DCLogic {
+  inst = 'cr' + Math.random().toString(36).slice(2, 9);
+  userMoved = false; drag = null; screen = null; hpts = []; hot = false;
+  state = this.initState();
+  b(v, d) { return v === undefined || v === null || v === '' ? d : v === true || v === 'true'; }
+  initState() {
+    const p = this.props, sel = parseInt(p.pixel, 10); this.rankPlace = ['left', 'right', 'page'].includes(p.rankPlace) ? p.rankPlace : 'right';
+    return { ok: !!window.CryonData, theme: p.theme === 'dark' ? 'dark' : 'light', page: ['map', 'hotspots', 'areas', 'ranking'].includes(p.page) ? p.page : 'map', area: p.area === 'B' ? 'B' : 'A',
+      sel: isNaN(sel) ? null : sel, tab: p.tab === 'forecast' ? 'forecast' : 'backtest', hsKey: null, hsFilter: 'All',
+      palette: this.b(p.palette, false), q: p.query || '', pi: 0, note: true, navOpen: this.b(p.nav, true), reliableOnly: this.b(p.reliableOnly, false), banner: this.b(p.banner, true),
+      mode: p.mode === 'cumulative' ? 'cumulative' : 'velocity', epoch: p.epoch != null && p.epoch !== '' ? parseInt(p.epoch, 10) : null, playing: false, speed: 1,
+      view: null, mapW: 0, mapH: 0, hover: null, chartHover: null, drawPts: null, poly: null, loading: p.state === 'loading' };
+  }
+  componentDidMount() {
+    const poll = () => {
+      if (this.dead) return;
+      try { this.measure(); } catch (e) { console.error('cryon', e && e.message); }
+      this.pt = setTimeout(poll, this.state.ok && this.state.mapW ? 500 : 80);
+    };
+    poll();
+    this.onKey = e => {
+      const solo = document.querySelectorAll('[data-cr-inst]').length === 1;
+      if (!this.hot && !solo) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.focusInput(); }
+      else if (e.key === 'Escape') { if (this.state.palette) this.setState({ palette: false }); else if (this.state.drawPts) this.setState({ drawPts: null }); }
+    };
+    window.addEventListener('keydown', this.onKey);
+  }
+  componentWillUnmount() { this.dead = true; clearTimeout(this.pt); clearInterval(this.timer); window.removeEventListener('keydown', this.onKey); }
+  focusInput() { const i = this.root() && this.root().querySelector('[data-cr="pin"]'); if (i) i.focus(); this.setState({ palette: true, pi: 0 }); }
+  root() { return document.querySelector('[data-cr-inst="' + this.inst + '"]'); }
+  measure() {
+    const s = {};
+    const cv = this.root() && this.root().querySelector('[data-cr="canvas"]');
+    if (cv && cv !== this.wheelEl) { if (this.wheelEl) this.wheelEl.removeEventListener('wheel', this.onWheel); cv.addEventListener('wheel', this.onWheel, { passive: false }); this.wheelEl = cv; }
+    if (!this.state.ok && window.CryonData) s.ok = true;
+    const r = this.root(); if (!r) return;
+    const m = r.querySelector('[data-cr="map"]');
+    if (m && (Math.abs(m.offsetWidth - this.state.mapW) > 0.5 || Math.abs(m.offsetHeight - this.state.mapH) > 0.5)) { s.mapW = m.offsetWidth; s.mapH = m.offsetHeight; }
+    if (Object.keys(s).length) this.setState(s, () => { if (!this.userMoved) this.fit(); });
+    else if (!this.state.view && this.state.ok) this.fit();
+    this.draw();
+  }
+  componentDidUpdate(pp, ps) {
+    const p = this.props;
+    if (['theme', 'page', 'area', 'pixel', 'tab', 'palette', 'mode', 'epoch', 'reliableOnly', 'banner', 'state', 'query', 'rankPlace'].some(k => pp[k] !== p[k])) { this.setState(this.initState(), () => { this.userMoved = false; this.fit(); }); return; }
+    if (ps.area !== this.state.area || ps.page !== this.state.page || (!!ps.sel !== !!this.state.sel) || (ps.hsKey !== this.state.hsKey && this.state.page === 'hotspots' && !this.userMoved)) { if (!this.userMoved || ps.area !== this.state.area) { this.userMoved = false; this.fit(); } }
+    if (this.state.palette && !ps.palette) setTimeout(() => { const i = this.root() && this.root().querySelector('[data-cr="pin"]'); i && i.focus(); }, 30);
+    this.draw();
+  }
+  pads() {
+    return { l: 24, r: 64, t: 68, b: 88 };
+  }
+  fit() {
+    const st = this.state, D = window.CryonData; if (!D || !st.mapW) return;
+    const pd = this.pads(), W = st.mapW, H = st.mapH;
+    let bb = D.AREAS[st.area].bbox;
+    if (st.page === 'areas') { const pl = st.poly || D.AREAS[st.area].poly; const xs = pl.map(p => p[0]), ys = pl.map(p => p[1]); const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2; bb = [cx - 0.55, cy - 0.3, cx + 0.55, cy + 0.3]; }
+    const [w, s, e, n] = bb, aw = Math.max(100, W - pd.l - pd.r), ah = Math.max(100, H - pd.t - pd.b);
+    const z = Math.log2(Math.min(aw / (xw(e) - xw(w)), ah / (yw(s) - yw(n))));
+    const S = Math.pow(2, z), cxw = (xw(w) + xw(e)) / 2 * S - (pd.l + aw / 2 - W / 2), cyw = (yw(s) + yw(n)) / 2 * S - (pd.t + ah / 2 - H / 2);
+    this.setState({ view: { z, cx: cxw / S / 256 * 360 - 180, cy: latFromYw(cyw / S) } });
+  }
+  flyTo(lon, lat, dz) {
+    const v = this.state.view; if (!v) return; this.userMoved = true;
+    const z = Math.min(13, v.z + (dz || 1.6)), S = Math.pow(2, z), pd = this.pads();
+    const offX = (pd.l - pd.r) / 2, offY = (pd.t - pd.b) / 2;
+    this.setState({ view: { z, cx: (xw(lon) * S - offX) / S / 256 * 360 - 180, cy: latFromYw((yw(lat) * S - offY) / S) } });
+  }
+  proj() {
+    const v = this.state.view, W = this.state.mapW, H = this.state.mapH; if (!v) return null;
+    const S = Math.pow(2, v.z), ox = xw(v.cx) * S - W / 2, oy = yw(v.cy) * S - H / 2;
+    return { S, ox, oy, p: (lon, lat) => [xw(lon) * S - ox, yw(lat) * S - oy] };
+  }
+  epochInfo() { const D = window.CryonData, E = D.epochs(this.state.area); const ep = this.state.epoch == null ? E.n - 1 : Math.max(0, Math.min(E.n - 1, this.state.epoch)); return { E, ep, yrs: ep * 12 / 365.25 }; }
+  draw() {
+    const D = window.CryonData, st = this.state; if (!D) return;
+    const r = this.root(); const c = r && r.querySelector('[data-cr="canvas"]');
+    const W = st.mapW, H = st.mapH, pr = this.proj(); if (!c || !W || !pr) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    if (st.loading) { this.screen = null; return; }
+    const pts = D.pixels(st.area), rad = Math.max(1.7, Math.min(7, D.AREAS[st.area].step / 360 * 256 * pr.S * 0.42));
+    const { yrs } = this.epochInfo(), cum = st.mode === 'cumulative', dark = st.theme === 'dark';
+    const xs = new Float32Array(pts.length), ys = new Float32Array(pts.length), vis = new Uint8Array(pts.length);
+    const stroke = dark ? 'rgba(250,250,250,0.9)' : 'rgba(24,24,27,0.85)';
+    let selI = -1, hovI = -1;
+    pts.forEach((p, i) => {
+      if (p.id === st.sel) selI = i; if (st.hover && p.id === st.hover.id) hovI = i;
+      if (st.reliableOnly && !p.reliable) return;
+      const [x, y] = pr.p(p.lon, p.lat); xs[i] = x; ys[i] = y;
+      if (x < -10 || y < -10 || x > W + 10 || y > H + 10) return;
+      vis[i] = 1;
+      ctx.globalAlpha = QOP[p.quality];
+      ctx.fillStyle = D.vColor(cum ? p.v * yrs / 4 : p.v, st.theme);
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill();
+      if (p.reliable && rad >= 2.4) { ctx.globalAlpha = 0.55; ctx.lineWidth = 0.6; ctx.strokeStyle = stroke; ctx.stroke(); }
+    });
+    ctx.globalAlpha = 1; this.screen = { xs, ys, vis, rad };
+    if (hovI >= 0 && hovI !== selI && vis[hovI]) { ctx.beginPath(); ctx.arc(xs[hovI], ys[hovI], rad + 3, 0, 6.2832); ctx.lineWidth = 1.5; ctx.strokeStyle = stroke; ctx.stroke(); }
+    if (selI >= 0) {
+      const p = pts[selI], [x, y] = pr.p(p.lon, p.lat);
+      ctx.beginPath(); ctx.arc(x, y, rad + 7, 0, 6.2832); ctx.lineWidth = 5; ctx.strokeStyle = dark ? '#000' : '#fff'; ctx.stroke();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = dark ? '#ffffff' : '#1b365d'; ctx.stroke();
+    }
+  }
+  hit(x, y) { const sc = this.screen; if (!sc) return -1; let best = -1, bd = (sc.rad + 5) ** 2; for (let i = 0; i < sc.vis.length; i++) { if (!sc.vis[i]) continue; const d = (sc.xs[i] - x) ** 2 + (sc.ys[i] - y) ** 2; if (d < bd) { bd = d; best = i; } } return best; }
+  local(e, el, w, h) { const rc = el.getBoundingClientRect(); return [(e.clientX - rc.left) * (w || rc.width) / rc.width, (e.clientY - rc.top) * (h || rc.height) / rc.height]; }
+  zoomAt(x, y, z2, from) {
+    const v = from || this.state.view, W = this.state.mapW, H = this.state.mapH; if (!v) return;
+    z2 = Math.max(6, Math.min(14, z2)); const S = Math.pow(2, v.z), S2 = Math.pow(2, z2);
+    const wx = xw(v.cx) * S - W / 2 + x, wy = yw(v.cy) * S - H / 2 + y;
+    const cx = (wx / S * S2 - x + W / 2) / S2 / 256 * 360 - 180, cy = latFromYw((wy / S * S2 - y + H / 2) / S2);
+    this.userMoved = true; this.setState({ view: { z: z2, cx, cy }, hover: null });
+  }
+  onWheel = e => {
+    if (!this.state.view) return; e.preventDefault();
+    const [x, y] = this.local(e, e.currentTarget, this.state.mapW, this.state.mapH);
+    const k = e.ctrlKey ? 0.012 : 0.0025, dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    this.zoomAt(x, y, this.state.view.z - dy * k);
+  };
+  onMapDown = e => {
+    if (!this.state.view) return;
+    const [x, y] = this.local(e, e.currentTarget, this.state.mapW, this.state.mapH);
+    this.ptrs = this.ptrs || new Map(); this.ptrs.set(e.pointerId, [x, y]);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+    if (this.ptrs.size === 2) { const [a, b] = [...this.ptrs.values()]; this.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, view: this.state.view, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; this.drag = null; return; }
+    this.drag = { x, y, view: this.state.view, moved: false };
+  };
+  onMapMove = e => {
+    const [x, y] = this.local(e, e.currentTarget, this.state.mapW, this.state.mapH);
+    if (this.ptrs && this.ptrs.has(e.pointerId)) this.ptrs.set(e.pointerId, [x, y]);
+    if (this.pinch && this.ptrs && this.ptrs.size >= 2) { const [a, b] = [...this.ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, p = this.pinch; this.zoomAt(p.mx, p.my, p.view.z + Math.log2(d / p.d), p.view); return; }
+    if (this.drag) {
+      const dx = x - this.drag.x, dy = y - this.drag.y;
+      if (!this.drag.moved && Math.hypot(dx, dy) < 4) return;
+      this.drag.moved = true; this.userMoved = true;
+      const v = this.drag.view, S = Math.pow(2, v.z);
+      this.setState({ view: { z: v.z, cx: (xw(v.cx) * S - dx) / S / 256 * 360 - 180, cy: latFromYw((yw(v.cy) * S - dy) / S) }, hover: null });
+      return;
+    }
+    if (this.state.drawPts) return;
+    const i = this.hit(x, y), D = window.CryonData, id = i < 0 ? null : D.pixels(this.state.area)[i].id;
+    if (id !== (this.state.hover && this.state.hover.id)) this.setState({ hover: i < 0 ? null : { id, x: this.screen.xs[i], y: this.screen.ys[i] } });
+  };
+  onMapUp = e => {
+    if (this.ptrs) this.ptrs.delete(e.pointerId);
+    if (this.pinch) { if (!this.ptrs || this.ptrs.size < 2) this.pinch = null; this.drag = null; return; }
+    const d = this.drag; this.drag = null;
+    if (!d || d.moved) return;
+    const [x, y] = this.local(e, e.currentTarget, this.state.mapW, this.state.mapH), pr = this.proj();
+    if (this.state.drawPts) {
+      const pts = this.state.drawPts, S = pr.S;
+      if (pts.length >= 3) { const [fx, fy] = pr.p(pts[0][0], pts[0][1]); if (Math.hypot(fx - x, fy - y) < 12) { this.setState({ poly: pts, drawPts: null, page: 'areas' }); return; } }
+      const lon = (x + pr.ox) / S / 256 * 360 - 180, lat = latFromYw((y + pr.oy) / S);
+      this.setState({ drawPts: pts.concat([[lon, lat]]) });
+      return;
+    }
+    const i = this.hit(x, y); if (i >= 0) this.select(window.CryonData.pixels(this.state.area)[i].id);
+  };
+  onMapLeave = () => { if (!this.drag && this.state.hover) this.setState({ hover: null }); };
+  select(id) { this.setState({ sel: id, chartHover: null, palette: false }); }
+  zoom(d) { const v = this.state.view; if (!v) return; this.userMoved = true; this.setState({ view: { ...v, z: Math.max(6, Math.min(14, v.z + d)) } }); }
+  setPage(pg) { this.userMoved = false; this.setState({ page: pg, sel: pg === 'map' ? this.state.sel : null, palette: false, drawPts: null }); }
+  setArea(a) { this.stop(); this.userMoved = false; this.setState({ area: a, sel: null, hsKey: null, hover: null, poly: null, epoch: null, palette: false }); }
+  stop() { clearInterval(this.timer); this.timer = null; if (this.state.playing) this.setState({ playing: false }); }
+  play() {
+    const n = window.CryonData.epochs(this.state.area).n;
+    let ep = this.state.epoch == null || this.state.epoch >= n - 1 ? 0 : this.state.epoch;
+    this.setState({ playing: true, mode: 'cumulative', epoch: ep });
+    clearInterval(this.timer);
+    this.timer = setInterval(() => { ep = Math.min(n - 1, (this.state.epoch || 0) + this.state.speed); this.setState({ epoch: ep }); if (ep >= n - 1) this.stop(); }, 110);
+  }
+  trackAt(e) { const el = e.currentTarget, rc = el.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - rc.left) / rc.width)), n = window.CryonData.epochs(this.state.area).n; this.setState({ epoch: Math.round(f * (n - 1)), mode: 'cumulative' }); }
+  onTrackDown = e => { this.stop(); this.tDrag = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {} this.trackAt(e); };
+  onTrackMove = e => { if (this.tDrag) this.trackAt(e); };
+  onTrackUp = () => { this.tDrag = false; };
+  onChartMove = e => {
+    const el = e.currentTarget; if (!this.hpts.length) return;
+    const [x] = this.local(e, el, 312, 190); let best = -1, bd = 1e9;
+    this.hpts.forEach((p, i) => { const d = Math.abs(p.x - x); if (d < bd) { bd = d; best = i; } });
+    const v = bd > 20 ? null : best; if (v !== this.state.chartHover) this.setState({ chartHover: v });
+  };
+  palItems() {
+    const D = window.CryonData, st = this.state, a = D.AREAS[st.area], q = st.q.trim().toLowerCase(), groups = [];
+    const m = q.match(/^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/);
+    if (m) { const lat = +m[1], lon = +m[2]; groups.push({ title: 'Coordinates', items: [{ icon: 'my_location', label: `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`, sub: 'go to point', right: '', run: () => { this.setState({ palette: false, page: 'map' }); this.flyTo(lon, lat, 2.2); } }] }); }
+    const places = a.places.filter(p => !q || p[0].toLowerCase().includes(q)).slice(0, q ? 5 : 3).map(p => ({ icon: p[3] === 'water' ? 'water' : 'location_on', label: p[0], sub: p[3], right: `${p[1].toFixed(2)}° N ${p[2].toFixed(2)}° E`, run: () => { this.setState({ palette: false }); this.flyTo(p[2], p[1], 1.8); } }));
+    if (places.length) groups.push({ title: 'Places in Area ' + st.area, items: places });
+    const hs = D.hotspots(st.area).filter(h => !q || h.name.toLowerCase().includes(q) || h.id.toLowerCase().includes(q)).slice(0, q ? 4 : 2).map(h => ({ icon: 'bubble_chart', label: h.id + ' · ' + h.name, sub: '', right: fmtV(h.st.mean) + ' mm/yr', run: () => this.setState({ palette: false, page: 'hotspots', hsKey: h.key, sel: null }) }));
+    if (hs.length) groups.push({ title: 'Hotspots', items: hs });
+    const rel = D.pixels(st.area).filter(p => p.reliable).sort((p, r) => Math.abs(r.v) - Math.abs(p.v));
+    const pxs = (q && /^\d+$/.test(q) ? D.pixels(st.area).filter(p => String(p.id).startsWith(q)) : q ? [] : rel).slice(0, 3).map(p => ({ icon: 'adjust', label: `Pixel ${st.area}/${p.id}`, sub: p.quality, right: fmtV(p.v) + ' mm/yr', run: () => { this.setState({ page: 'map' }); this.select(p.id); this.flyTo(p.lon, p.lat, 1.2); } }));
+    if (pxs.length) groups.push({ title: q ? 'Pixels' : 'Fastest reliable pixels', items: pxs });
+    const other = st.area === 'A' ? 'B' : 'A';
+    const acts = [
+      { icon: 'polyline', label: 'Draw an area', sub: 'measure statistics', run: () => this.startDraw() },
+      { icon: 'play_circle', label: 'Play displacement timeline', sub: '', run: () => { this.setState({ palette: false }); this.play(); } },
+      { icon: 'swap_horiz', label: 'Switch to Area ' + other, sub: D.AREAS[other].name, run: () => this.setArea(other) },
+      { icon: st.theme === 'dark' ? 'light_mode' : 'dark_mode', label: st.theme === 'dark' ? 'Use light theme' : 'Use dark theme', sub: '', run: () => this.setState({ theme: st.theme === 'dark' ? 'light' : 'dark', palette: false }) },
+      { icon: 'filter_alt', label: st.reliableOnly ? 'Show all pixels' : 'Show reliable pixels only', sub: '', run: () => this.setState({ reliableOnly: !st.reliableOnly, palette: false }) },
+    ].filter(x => !q || x.label.toLowerCase().includes(q)).map(x => ({ ...x, right: '' }));
+    if (acts.length) groups.push({ title: 'Actions', items: acts });
+    return groups;
+  }
+  startDraw() { this.stop(); this.setState({ drawPts: [], palette: false, sel: null, page: this.state.page === 'hotspots' ? 'map' : this.state.page }); }
+  renderVals() {
+    const st = this.state, D = window.CryonData;
+    const base = { inst: this.inst, theme: st.theme, hotOn: () => { this.hot = true; }, hotOff: () => { this.hot = false; } };
+    if (!D) return { ...base, navOpen: true, mapLeft: 248, footLeft: 256, loading: true, showBanner: true, nav: [], areaNav: [], tiles: [], kpis: [], checklist: [], rank: [], pal: [], ov: { kpis: [], hist: [], hs: [] }, area: st.area, ext: {}, mapTip: {}, tl: {}, lg: {}, ch: {}, tip: {}, s: {}, hc: {}, ar: {}, cHs: {}, cAr: {} };
+    const a = D.AREAS[st.area], pr = this.proj(), dark = st.theme === 'dark';
+    const pts = D.pixels(st.area), shown = st.reliableOnly ? pts.filter(p => p.reliable) : pts;
+    const rel = pts.filter(p => p.reliable).sort((p, q) => Math.abs(q.v) - Math.abs(p.v));
+    const hsAll = D.hotspots(st.area);
+    const { E, ep, yrs } = this.epochInfo();
+
+    let tiles = [];
+    if (pr && st.mapW) {
+      const v = st.view, tz = Math.max(1, Math.min(15, Math.round(v.z))), sc = Math.pow(2, v.z - tz), S = Math.pow(2, tz);
+      const tlx = xw(v.cx) * S - st.mapW / 2 / sc, tly = yw(v.cy) * S - st.mapH / 2 / sc;
+      const bs = dark ? 'Canvas/World_Dark_Gray_Base' : 'Canvas/World_Light_Gray_Base', rf = dark ? 'Canvas/World_Dark_Gray_Reference' : 'Canvas/World_Light_Gray_Reference', hl = dark ? 'Elevation/World_Hillshade_Dark' : 'Elevation/World_Hillshade';
+      for (let tx = Math.floor(tlx / 256); tx <= Math.floor((tlx + st.mapW / sc) / 256); tx++)
+        for (let ty = Math.floor(tly / 256); ty <= Math.floor((tly + st.mapH / sc) / 256); ty++) {
+          if (ty < 0 || ty >= S) continue;
+          const tail = `/MapServer/tile/${tz}/${ty}/${tx}`;
+          tiles.push({ x: ((tx * 256 - tlx) * sc).toFixed(1), y: ((ty * 256 - tly) * sc).toFixed(1), s: (256 * sc + 0.6).toFixed(1), base: ESRI + bs + tail, ref: ESRI + rf + tail, hill: ESRI + hl + tail });
+        }
+    }
+    let ext = { x: -9999, y: 0, w: 0, h: 0 };
+    if (pr) { const [x0, y0] = pr.p(a.bbox[0], a.bbox[3]), [x1, y1] = pr.p(a.bbox[2], a.bbox[1]); ext = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; }
+
+    const navItem = (k, icon, label, badge) => { const on = st.page === k; return { go: () => this.setPage(k), cur: on ? 'page' : 'false', bg: on ? 'var(--active)' : 'transparent', fg: on ? 'var(--text)' : 'var(--text-2)', fw: on ? 500 : 400, ic: on ? 'var(--sel)' : 'var(--text-3)', icon, label, badge }; };
+    const nav = [navItem('map', 'map', 'Map', ''), navItem('hotspots', 'bubble_chart', 'Hotspots', String(hsAll.length)), navItem('areas', 'polyline', 'Area analysis', '')];
+    if (this.rankPlace === 'page') nav.splice(1, 0, navItem('ranking', 'leaderboard', 'Ranking', ''));
+    const areaNav = ['A', 'B'].map(k => ({ go: () => this.setArea(k), bg: st.area === k ? 'var(--active)' : 'transparent', fg: st.area === k ? 'var(--text)' : 'var(--text-2)', dot: st.area === k ? 'var(--sel)' : 'var(--active)', label: 'Area ' + k, k, dotInk: st.area === k ? '#ffffff' : 'var(--text-2)', sub: k === 'A' ? 'Ganja – Mingachevir' : 'Nakhchivan' }));
+    const pages = { map: ['map', 'Map', 'Line-of-sight velocity'], hotspots: ['bubble_chart', 'Hotspots', 'Fast-moving clusters'], ranking: ['leaderboard', 'Ranking', 'Fastest reliable pixels'], areas: ['polyline', 'Area analysis', 'Statistics for a drawn area'] };
+
+    let mapTip = { show: false };
+    if (st.hover && !st.drawPts) { const p = pts.byId.get(st.hover.id); if (p) mapTip = { show: true, left: Math.min(st.hover.x + 14, st.mapW - 200), top: Math.max(8, st.hover.y - 70), label: `${st.area}/${p.id}`, col: D.vColor(p.v, st.theme), v: `${fmtV(p.v)} mm/yr` + (st.mode === 'cumulative' ? ` · ${fmtMM(p.v * yrs)} by ${D.iso(E.t[ep])}` : ''), q: `${p.quality} quality${p.reliable ? ' · reliable' : ''}` }; }
+
+    const hsF = hsAll.filter(h => st.hsFilter === 'All' || h.kind === st.hsFilter);
+    const hsSel = st.page === 'hotspots' && st.hsKey ? (hsAll.find(h => h.key === st.hsKey) || null) : null;
+    const spark = (h, w, hh) => { const s = h.series, n = s.y.length, lo = Math.min(...s.y), hi = Math.max(...s.y); return s.y.filter((_, i) => i % 3 === 0).map((y, j, arr) => (j ? 'L' : 'M') + (j / (arr.length - 1) * w).toFixed(1) + ' ' + (2 + (hi - y) / ((hi - lo) || 1) * (hh - 4)).toFixed(1)).join(''); };
+    let rings = [];
+    if (pr && st.page === 'hotspots') rings = hsAll.map(h => {
+      const [x, y] = pr.p(h.lon, h.lat), d = h.radKm / 111.32 / Math.cos(h.lat * Math.PI / 180) * 256 / 360 * pr.S * 2, on = hsSel && h.key === hsSel.key;
+      const col = D.vColor(h.st.mean * 1.3, st.theme);
+      return { x, y, d, ly: y - d / 2 - 4, c: col, bw: on ? 2 : 1.5, bs: on ? 'solid' : 'dashed', fill: on ? 'var(--sel-soft)' : 'transparent', label: `${h.id} · ${fmtV(h.st.mean)}`, lbg: on ? 'var(--text)' : 'var(--panel)', lfg: on ? 'var(--panel)' : 'var(--text)', lbd: on ? 'var(--text)' : 'var(--border)', go: () => this.setState({ hsKey: h.key, sel: null }) };
+    });
+    const hsList = hsF.map(h => { const on = hsSel && h.key === hsSel.key; return { id: h.id, name: h.name, v: fmtV(h.st.mean), km: h.km2.toFixed(1), n: h.st.n, col: D.vColor(h.st.mean * 1.3, st.theme), spark: spark(h, 56, 24), on: String(!!on), bg: on ? 'var(--hover)' : 'transparent', bd: on ? 'var(--border-2)' : 'transparent', go: () => { this.setState({ hsKey: h.key, sel: null }); } }; });
+    const hsFilters = ['All', 'Subsiding', 'Uplift'].map(l => ({ l, go: () => this.setState({ hsFilter: l }), bg: st.hsFilter === l ? 'var(--panel)' : 'transparent', fg: st.hsFilter === l ? 'var(--text)' : 'var(--text-2)', sh: st.hsFilter === l ? '0 1px 2px rgba(0,0,0,0.08)' : 'none' }));
+
+    let hc = {}, cHs = {};
+    if (hsSel) {
+      const h = hsSel, T0 = Date.UTC(2018, 0, 1), b = D.BAND[st.area];
+      cHs = chart({ W: 312, H: 160, t0: T0, t: h.series.t, y: h.series.y, iqr: { lo: h.series.lo, hi: h.series.hi }, fc: h.series.fc, dash: '5 3' });
+      hc = { id: h.id, name: h.name, kind: h.kind, kindBg: h.kind === 'Uplift' ? 'rgba(33,102,172,0.12)' : 'rgba(178,24,43,0.10)', kindFg: h.kind === 'Uplift' ? 'var(--pos)' : 'var(--neg)', coords: `${h.lat.toFixed(4)}° N, ${h.lon.toFixed(4)}° E · radius ${h.radKm.toFixed(1)} km`,
+        v: fmtV(h.st.mean), vc: h.st.mean < 0 ? 'var(--neg)' : 'var(--pos)',
+        kpis: [{ l: 'Peak', v: fmtV(h.st.mean < 0 ? h.st.min : h.st.max), br: '1px solid var(--border)' }, { l: 'Area', v: h.km2.toFixed(1) + ' km²', br: '1px solid var(--border)' }, { l: 'Pixels', v: String(h.st.n), br: '0' }],
+        caption: `Mean of ${h.st.n} reliable pixels; the blue band is the middle 50%. Forecast from ${h.series.fc.origin} by the LSTM trained on Area A; the range covers 90% of validation errors.`,
+        members: h.members.slice(0, 5).map(p => ({ label: `${st.area}/${p.id}`, v: fmtV(p.v), q: p.quality, c: D.vColor(p.v, st.theme), go: () => { this.setState({ page: 'map' }); this.select(p.id); } })) };
+    }
+
+    let ar = {}, cAr = {}, polyPath = '', polyVerts = [], polyLabel = { show: false };
+    const poly = st.poly || a.poly;
+    if (pr && (st.page === 'areas' || st.drawPts)) {
+      const live = st.drawPts || poly, P = live.map(p => pr.p(p[0], p[1]));
+      polyPath = P.length ? P.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('') + (st.drawPts ? '' : 'Z') : '';
+      polyVerts = P.map((p, i) => ({ x: p[0], y: p[1], d: st.drawPts && i === 0 ? 16 : 11 }));
+      if (!st.drawPts) { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cy = P.reduce((s, p) => s + p[1], 0) / P.length; polyLabel = { show: true, x: cx, y: cy, text: `${D.polyKm2(poly).toFixed(1)} km²` }; }
+    }
+    if (st.page === 'areas') {
+      const inside = pts.filter(p => D.inPoly(p.lon, p.lat, poly)), relIn = inside.filter(p => p.reliable), S = D.stats(relIn.length ? relIn : inside);
+      const bins = []; for (let v = -30; v < 14; v += 2) bins.push({ lo: v, n: 0 });
+      relIn.forEach(p => { const i = Math.floor((Math.max(-30, Math.min(13.9, p.v)) + 30) / 2); bins[i].n++; });
+      const mx = Math.max(1, ...bins.map(b => b.n));
+      const named = st.poly ? 'Area 1' : 'Area 1 · ' + a.polyName;
+      const ms = D.meanSeries(st.area, S, 77);
+      cAr = chart({ W: 300, H: 140, t0: E.t[0], t: ms.t, y: ms.y, iqr: { lo: ms.lo, hi: ms.hi }, fc: ms.fc, nowT: st.mode === 'cumulative' ? E.t[ep] : null });
+      ar = { name: named, sub: `${poly.length} vertices · ${a.name}`,
+        kpis: [
+          { l: 'Area', v: D.polyKm2(poly).toFixed(1), u: 'km²', c: 'var(--text)', br: '1px solid var(--border)', bb: '1px solid var(--border)' },
+          { l: 'Pixels', v: String(inside.length), u: `${relIn.length} reliable`, c: 'var(--text)', br: '1px solid var(--border)', bb: '1px solid var(--border)' },
+          { l: 'Mean', v: fmtV(S.mean), u: 'mm/yr', c: S.mean < 0 ? 'var(--neg)' : 'var(--pos)', br: '0', bb: '1px solid var(--border)' },
+          { l: 'Fastest 5%', v: fmtV(S.p05), u: 'mm/yr or faster', c: 'var(--text)', br: '1px solid var(--border)', bb: '0' },
+          { l: 'Peak', v: fmtV(S.min), u: 'mm/yr', c: 'var(--text)', br: '1px solid var(--border)', bb: '0' },
+          { l: 'Subsiding', v: Math.round(relIn.filter(p => p.v <= -5).length / Math.max(1, relIn.length) * 100) + '%', u: '≤ −5 mm/yr', c: 'var(--text)', br: '0', bb: '0' }],
+        hist: bins.map(b => ({ h: (b.n / mx * 100).toFixed(1), mh: b.n ? 2 : 0, c: D.vColor(b.lo + 1, st.theme), t: `${b.lo} to ${b.lo + 2} mm/yr: ${b.n} px` })),
+        meanPct: ((S.mean + 30) / 44 * 100).toFixed(1), mean: fmtV(S.mean), ticks: ['−30', '−20', '−10', '0', '+10'] };
+    }
+
+    const det = st.sel !== null ? D.detail(st.area, st.sel) : null;
+    let s = {}, ch = { yt: [], xt: [] }, tip = { show: false }, caption = '', hasF = false;
+    this.hpts = [];
+    if (det) {
+      const p = det.px, qn = D.QN[p.quality], on = 'var(--text)', off = 'var(--border-2)';
+      const hsOf = hsAll.find(h => h.members.some(m => m.id === p.id));
+      s = { label: `${st.area}/${p.id}`, v: fmtV(p.v), vc: p.v < 0 ? 'var(--neg)' : 'var(--pos)', quality: p.quality, q1: on, q2: qn >= 2 ? on : off, q3: qn >= 3 ? on : off, reliable: p.reliable, filled: det.filledPct,
+        split: p.split === 'test' ? 'Held-out block' : p.split === 'val' ? 'Validation block' : 'Training block', splitBs: p.split === 'test' ? 'dashed' : 'solid',
+        where: (hsOf ? `In ${hsOf.id} ${hsOf.name} · ` : '') + `${p.lat.toFixed(4)}° N, ${p.lon.toFixed(4)}° E`,
+        rows: [{ i: 'calendar_month', k: 'Data period', v: `${a.start} → ${a.end}` }, { i: 'neurology', k: 'Model', v: st.area === 'A' ? 'LSTM, trained on Area A' : 'LSTM from Area A (no fine-tuning)' }, { i: 'straighten', k: 'Baseline', v: 'Ridge regression' }, { i: 'timeline', k: 'Steps', v: '1, 2, 3, 8, 15 × 12 days' }],
+        csv: `/api/pixel/${st.area}/${p.id}` };
+      const f = det[st.tab]; hasF = !!f;
+      ch = chart({ W: 312, H: 190, t0: Date.UTC(2018, 0, 1), t: det.t, y: det.disp, filled: det.filled, fc: f, obsLater: st.tab === 'backtest', dash: st.tab === 'forecast' ? '5 3' : '' });
+      this.hpts = ch.hpts;
+      const hp = st.chartHover !== null ? ch.hpts[st.chartHover] : null;
+      if (hp) {
+        const rows = [];
+        if (hp.hi !== undefined) rows.push({ k: det.filled[hp.hi] ? 'observed (filled)' : 'observed', v: fmtMM(det.disp[hp.hi]), c: 'var(--obs)' });
+        if (hp.fj !== undefined && f) { rows.push({ k: `model, step ${D.HZ[hp.fj]}`, v: fmtMM(f.model[hp.fj]), c: 'var(--fc)' }); rows.push({ k: 'range', v: `${f.lo[hp.fj].toFixed(1)} to ${f.hi[hp.fj].toFixed(1)}`, c: 'var(--fc-band)' }); rows.push({ k: 'baseline', v: fmtMM(f.base[hp.fj]), c: 'var(--base)' }); if (st.tab === 'backtest') rows.push({ k: 'observed later', v: fmtMM(f.obs[hp.fj]), c: 'var(--obs)' }); }
+        ch.hover = `M${hp.x.toFixed(1)} ${ch.mt}V${190 - ch.mb}`;
+        tip = { show: true, date: D.iso(hp.t), rows, left: hp.x > 312 - 190 ? hp.x - 184 : hp.x + 10 };
+      }
+      const b = D.BAND[st.area].slice(0, 3).map(x => x.toFixed(1));
+      if (f) caption = st.tab === 'backtest' ? `Historical backtest from ${f.origin}: what the model would have forecast on that date, compared with what was observed afterwards (diamonds).` : `Forecast from ${f.origin} by the LSTM model trained on Area A; the shaded range covers 90% of its validation errors in Area ${st.area} (±${b[0]}, ${b[1]}, ${b[2]} mm at steps 1–3).`;
+    }
+    const seg = (k, cur, set) => ({ sel: String(cur === k), bg: cur === k ? 'var(--panel)' : 'transparent', fg: cur === k ? 'var(--text)' : 'var(--text-2)', sh: cur === k ? '0 1px 2px rgba(0,0,0,0.1)' : 'none', go: () => set(k) });
+    const mseg = k => ({ sel: String(st.mode === k), bg: st.mode === k ? 'var(--accent)' : 'transparent', fg: st.mode === k ? 'var(--accent-ink)' : 'var(--text-2)', go: () => { if (k === 'velocity') this.stop(); this.setState({ mode: k }); } });
+
+    const groups = st.palette ? this.palItems() : [];
+    let gi = 0; const flat = [];
+    const pal = groups.map(g => ({ title: g.title, items: g.items.map(it => { const i = gi++; flat.push(it); return { ...it, bg: i === st.pi ? 'var(--hover)' : 'transparent', ic: i === st.pi ? 'var(--sel)' : 'var(--text-3)', go: () => it.run(), hover: () => this.state.pi !== i && this.setState({ pi: i }) }; }) }));
+    this.flat = flat;
+
+    const cum = st.mode === 'cumulative';
+    const rank = rel.slice(0, 25).map((p, i) => { const on = p.id === st.sel, qn = D.QN[p.quality], a1 = 'var(--text)', a0 = 'var(--border-2)'; return { n: i + 1, label: st.area + '/' + p.id, v: fmtV(p.v), col: D.vColor(p.v, st.theme), q: p.quality, q1: a1, q2: qn >= 2 ? a1 : a0, q3: qn >= 3 ? a1 : a0, on: String(on), bg: on ? 'var(--active)' : 'transparent', fw: on ? 600 : 400, go: () => { this.setState({ page: 'map', hsKey: null }); this.select(p.id); }, key: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.setState({ page: 'map', hsKey: null }); this.select(p.id); } } }; });
+    const seen = this.seen || (this.seen = {});
+    if (det) seen.px = 1; if (det && st.tab === 'forecast') seen.fc = 1; if (st.page === 'hotspots') seen.hs = 1; if (st.page === 'areas') seen.ar = 1; if (cum) seen.tl = 1; if (st.area === 'B') seen.b = 1;
+    const top = rel[0];
+    const checklist = [
+      ['px', 'Inspect a pixel', () => { this.setState({ page: 'map', sel: top.id }); }],
+      ['fc', 'Read its forecast', () => { this.setState({ page: 'map', sel: st.sel || top.id, tab: 'forecast' }); }],
+      ['hs', 'Review hotspots', () => this.setPage('hotspots')],
+      ['ar', 'Measure a drawn area', () => this.setPage('areas')],
+      ['tl', 'Replay displacement', () => this.play()],
+      ['b', 'Compare with Area B', () => this.setArea('B')],
+    ].map(([k, l, go]) => ({ l, go, mark: seen[k] ? 'check' : '', box: seen[k] ? 'var(--note-ink)' : 'transparent', td: seen[k] ? 'line-through' : 'none', op: seen[k] ? 0.6 : 1 }));
+    return {
+      ...base, loading: st.loading,
+      showBanner: st.banner, bannerHidden: !st.banner, hideBanner: () => this.setState({ banner: false }), showBannerFn: () => this.setState({ banner: true }),
+      openPalette: () => this.setState({ palette: true, q: '', pi: 0 }), closePalette: () => this.setState({ palette: false }), palette: st.palette, q: st.q, pal, palEmpty: st.palette && !flat.length,
+      onQ: e => this.setState({ q: e.target.value, pi: 0 }),
+      onQKey: e => { if (e.key === 'ArrowDown') { e.preventDefault(); this.setState({ pi: Math.min(this.flat.length - 1, st.pi + 1) }); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState({ pi: Math.max(0, st.pi - 1) }); } else if (e.key === 'Enter') { const it = this.flat[st.pi]; it && it.run(); } else if (e.key === 'Escape') this.setState({ palette: false }); },
+      area: st.area, areaName: a.name, switchArea: () => this.setArea(st.area === 'A' ? 'B' : 'A'), nav, areaNav,
+      themeIcon: dark ? 'light_mode' : 'dark_mode', themeLabel: dark ? 'Light theme' : 'Dark theme', toggleTheme: () => this.setState({ theme: dark ? 'light' : 'dark' }),
+      pageIcon: pages[st.page][0], pageTitle: pages[st.page][1], pageSub: pages[st.page][2],
+      relChecked: String(st.reliableOnly), relTrack: st.reliableOnly ? 'var(--sel)' : 'var(--border-2)', relKnob: st.reliableOnly ? 14 : 2, toggleReliable: () => this.setState({ reliableOnly: !st.reliableOnly }),
+      csvHref: `/api/ranking.csv?area=${st.area}&n=100`,
+      tiles, ext, mapCursor: st.drawPts ? 'crosshair' : st.hover ? 'pointer' : 'grab', mapTip,
+      onMapDown: this.onMapDown, onMapMove: this.onMapMove, onMapUp: this.onMapUp, onMapLeave: this.onMapLeave,
+      zoomIn: () => this.zoom(0.75), zoomOut: () => this.zoom(-0.75), fitView: () => { this.userMoved = false; this.fit(); },
+      startDraw: () => this.startDraw(), cancelDraw: () => this.setState({ drawPts: null }), drawing: !!st.drawPts, clearPoly: () => { this.setState({ poly: null }, () => { this.userMoved = false; this.fit(); }); },
+      drawBtnBg: st.drawPts ? 'var(--sel)' : 'var(--panel)', drawBtnFg: st.drawPts ? 'var(--accent-ink)' : 'var(--text)',
+      showTopRow: !st.drawPts,
+      kpis: [{ v: shown.length.toLocaleString('en-US'), l: 'pixels', c: 'var(--text)', bl: '0' }, { v: rel.length.toLocaleString('en-US'), l: 'reliable', c: 'var(--text)', bl: '1px solid var(--border)' }, { v: fmtV(rel[0].v), l: 'mm/yr fastest', c: 'var(--neg)', bl: '1px solid var(--border)' }, { v: String(hsAll.length), l: 'hotspots', c: 'var(--text)', bl: '1px solid var(--border)' }],
+      mdV: mseg('velocity'), mdC: mseg('cumulative'),
+      showRings: st.page === 'hotspots', rings, showHsList: st.page === 'hotspots' && !hsSel && !det, hsList, hsFilters, hsCount: hsAll.length,
+      showHsCard: !!hsSel && !det, hc, cHs, hsBack: () => this.setState({ hsKey: null }),
+      showPoly: st.page === 'areas' || !!st.drawPts, polyPath, polyVerts, polyLabel, polyDash: st.drawPts ? '6 4' : '',
+      showAreaCard: st.page === 'areas' && !st.drawPts && !det, ar, cAr,
+      showEmpty: st.page === 'map' && this.rankPlace !== 'right' && !det && !st.drawPts && !st.loading, showPxCard: !!det,
+      s, clearSel: () => this.setState({ sel: null, chartHover: null }), isB: st.area === 'B',
+      tbB: seg('backtest', st.tab, k => this.setState({ tab: k, chartHover: null })), tbF: seg('forecast', st.tab, k => this.setState({ tab: k, chartHover: null })),
+      ch, tip, onChartMove: this.onChartMove, onChartLeave: () => st.chartHover !== null && this.setState({ chartHover: null }),
+      hasF, noF: !!det && !hasF, isBacktest: st.tab === 'backtest', caption, modelLegend: st.tab === 'backtest' ? 'model (backtest)' : 'model forecast',
+      noFWhat: st.tab === 'backtest' ? 'historical backtest' : 'forecast', noFDetail: det ? `${det.filledPct}% of epochs are filled (carried forward); the model needs 30 valid epochs before the origin date.` : '',
+      togglePlay: () => st.playing ? this.stop() : this.play(), playIcon: st.playing ? 'pause' : 'play_arrow', playLabel: st.playing ? 'Pause' : 'Play cumulative displacement',
+      onTrackDown: this.onTrackDown, onTrackMove: this.onTrackMove, onTrackUp: this.onTrackUp,
+      cycleSpeed: () => this.setState({ speed: st.speed === 1 ? 2 : st.speed === 2 ? 4 : 1 }), resetTl: () => { this.stop(); this.setState({ mode: 'velocity', epoch: null }); },
+      tl: { title: cum ? 'Cumulative' : 'Velocity', date: new Date(E.t[ep]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), ep: ep + 1, n: E.n, pct: (ep / (E.n - 1) * 100).toFixed(2), start: a.start, end: a.end, speed: st.speed + '×' },
+      lg: { title: '', lo: cum ? '−120' : '−30', hi: cum ? '+120' : '+30', unit: cum ? 'Cumulative, mm LOS' : 'Velocity, mm/yr LOS', grad: GRAD[st.theme] },
+      navOpen: st.navOpen, navClosed: !st.navOpen, navOpenStr: String(st.navOpen), mapLeft: st.navOpen ? 248 : 24, footLeft: st.navOpen ? 256 : 32,
+      navToggleIcon: st.navOpen ? 'left_panel_close' : 'left_panel_open', navToggleLabel: st.navOpen ? 'Hide sidebar' : 'Show sidebar',
+      toggleNav: () => { this.userMoved = false; this.setState({ navOpen: !st.navOpen }, () => setTimeout(() => this.measure(), 30)); },
+      rankLeft: this.rankPlace === 'left', navFlex: 'none', relCount: rel.length,
+      showRankRight: this.rankPlace === 'right' && st.page === 'map' && !det && !st.drawPts && !st.loading,
+      showRankPage: st.page === 'ranking' && !det, rankRich: st.page === 'ranking' ? rank.map((r, i) => { const p = rel[i], d = D.detail(st.area, p.id), ys = d.disp.filter((_, j) => j % 4 === 0), lo = Math.min(...ys), hi = Math.max(...ys); return { ...r, vc: p.v < 0 ? 'var(--neg)' : 'var(--pos)', block: p.split === 'test' ? 'held-out' : p.split === 'val' ? 'validation' : 'training', bs: p.split === 'test' ? 'dashed' : 'solid', coords: p.lat.toFixed(2) + '° N, ' + p.lon.toFixed(2) + '° E', spark: ys.map((y, j) => (j ? 'L' : 'M') + (j / (ys.length - 1) * 44).toFixed(1) + ' ' + (2 + (hi - y) / ((hi - lo) || 1) * 20).toFixed(1)).join('') }; }) : [],
+      ov: (() => { const S = D.stats(rel); const bins = []; for (let v = -30; v < 14; v += 2) bins.push({ lo: v, n: 0 }); rel.forEach(p => { bins[Math.floor((Math.max(-30, Math.min(13.9, p.v)) + 30) / 2)].n++; }); const mx = Math.max(1, ...bins.map(b => b.n));
+        return { kpis: [{ l: 'Reliable', v: rel.length.toLocaleString('en-US'), u: 'of ' + pts.length.toLocaleString('en-US') + ' px', c: 'var(--text)' }, { l: 'Median', v: fmtV(S.p50), u: 'mm/yr', c: 'var(--text)' }, { l: 'Subsiding', v: Math.round(rel.filter(p => p.v <= -5).length / Math.max(1, rel.length) * 100) + '%', u: '≤ −5 mm/yr', c: 'var(--neg)' }],
+          hist: bins.map(b => ({ h: (b.n / mx * 100).toFixed(1), mh: b.n ? 2 : 0, c: D.vColor(b.lo + 1, st.theme), t: b.lo + ' to ' + (b.lo + 2) + ' mm/yr: ' + b.n + ' px' })),
+          hs: hsAll.slice(0, 3).map(h => ({ id: h.id, name: h.name, v: fmtV(h.st.mean), col: D.vColor(h.st.mean * 1.3, st.theme), go: () => this.setState({ page: 'hotspots', hsKey: h.key }) })),
+          allHs: () => this.setPage('hotspots') }; })(),
+      rank, rankCsv: '/api/ranking.csv?area=' + st.area + '&n=100', checklist, noteOpen: false, closeNote: () => this.setState({ note: false }),
+      focusSearch: () => this.focusInput(), closePaletteSoon: () => { setTimeout(() => this.setState({ palette: false }), 160); },
+      runFirst: e => { e.preventDefault(); const it = this.flat && this.flat[st.pi]; it && it.run(); },
+      period: `${a.start} to ${a.end}`,
+    };
+  }
+}
+</script>
+</body>
+</html>
