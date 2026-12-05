@@ -56,7 +56,9 @@ class ResidualOnMean(nn.Module):
         return base + self.inner(x)
 
 
-def build_model(cfg: dict, n_out: int = 5, in_ch: int = 2) -> nn.Module:
+def build_model(cfg: dict, n_out: int = 5, in_ch: int | None = None) -> nn.Module:
+    if in_ch is None:
+        in_ch = 3 if cfg.get("spatial") else 2  # spatial models also read the neighbour channel Xn
     if cfg["type"] == "cnn":
         net = CausalCNN1D(in_ch, cfg["channels"], cfg["kernel"], cfg["dilations"], cfg["dropout"], n_out)
     elif cfg["type"] == "lstm":

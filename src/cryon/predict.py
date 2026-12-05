@@ -87,7 +87,7 @@ def export(paths: Paths, out: Path, seeds: list[int], synthetic: bool, device: s
         cube = Cube.load(paths.processed / f"cube_{area}.npz")
         wins = {s: W.rescale(W.load_windows(paths.processed, area, s), scale) for s in ("train", "val", "test")}
         # validation error band, per horizon
-        err = np.abs(predict_mm(net, wins["val"]["X"], scale, device) - wins["val"]["y"])
+        err = np.abs(predict_mm(net, W.model_input(wins["val"], ck["cfg"]["model"]), scale, device) - wins["val"]["y"])
         m = wins["val"]["y_mask"]
         band[area] = [float(np.quantile(err[:, j][m[:, j]], BAND_Q)) for j in range(len(hs))]
         # pixels in the demo = every pixel that went into some split

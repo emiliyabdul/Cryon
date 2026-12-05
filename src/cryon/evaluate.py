@@ -70,7 +70,7 @@ def evaluate_run(exp: str, model: str, seed: int, split: str, paths: Paths, devi
     src_exp = cfg["exp"]["init_from"] if cfg["exp"].get("train") is False else exp  # E3 scores E1 unchanged
     net, ck = load_checkpoint(paths.checkpoints / run_name(src_exp, model, seed) / "best.pt", device)
     d = W.rescale(W.load_windows(paths.processed, cfg["exp"]["test_area"], split), ck["scale"])
-    pred = predict_mm(net, d["X"], ck["scale"], device)
+    pred = predict_mm(net, W.model_input(d, ck["cfg"]["model"]), ck["scale"], device)
     stats = block_stats(pred, d)
     res = {"run": cfg["name"], "exp": exp, "model": model, "seed": seed, "split": split,
            "test_area": cfg["exp"]["test_area"], "n_windows": len(d["X"]), "scale": ck["scale"],

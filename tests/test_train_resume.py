@@ -1,3 +1,4 @@
+import numpy as np
 import copy
 
 import torch
@@ -99,3 +100,16 @@ def test_residual_run_trains_resumes_and_reloads(tmp_path, cfg, area):
     assert state["finished"]
     net, ck = load_checkpoint(paths.checkpoints / "E1_lstm_res_s0" / "best.pt")
     assert ck["cfg"]["model"]["residual_k"] == k and net.k == k
+
+
+def test_spatial_run_trains_and_reloads(tmp_path, cfg, area):
+    from cryon.evaluate import evaluate_baselines, evaluate_run
+    paths = _setup(tmp_path, cfg, area)
+    paths.metrics.mkdir(parents=True, exist_ok=True)
+    evaluate_baselines("A", paths)
+    state = train(run_cfg("e1", "lstm_sp", 0, OV), paths)
+    assert state["finished"]
+    net, ck = load_checkpoint(paths.checkpoints / "E1_lstm_sp_s0" / "best.pt")
+    assert ck["cfg"]["model"]["spatial"] and net.inner.lstm.input_size == 3
+    res = evaluate_run("E1", "lstm_sp", 0, "val", paths)
+    assert np.isfinite(res["mae"]).all()

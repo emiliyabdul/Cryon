@@ -104,9 +104,9 @@ def prepare_data(cfg: dict, paths: Paths) -> dict:
     return {"train": W.rescale(train, scale), "val": W.rescale(val, scale), "scale": scale}
 
 
-def _tensors(d: dict, scale: float, device):
+def _tensors(d: dict, scale: float, device, model_cfg: dict):
     return (
-        torch.from_numpy(d["X"]).to(device),
+        torch.from_numpy(W.model_input(d, model_cfg)).to(device),
         torch.from_numpy(d["y"] / scale).to(device),
         torch.from_numpy(d["y_mask"]).to(device),
     )
@@ -132,7 +132,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
     cfg = resolve_residual(cfg, paths)
     data = prepare_data(cfg, paths)
     scale = data["scale"]
-    Xtr, ytr, mtr = _tensors(data["train"], scale, device)
+    Xtr, ytr, mtr = _tensors(data["train"], scale, device, cfg["model"])
     val = data["val"]
     use_bf16 = bool(tc["bf16"]) and device.startswith("cuda")
 
@@ -172,7 +172,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
             loss.backward()
             opt.step()
             total += loss.item() * len(idx)
-        val_mae = masked_mae_mm(predict_mm(model, val["X"], scale, device), val["y"], val["y_mask"])
+        val_mae = masked_mae_mm(predict_mm(model, W.model_input(val, cfg["model"]), scale, device), val["y"], val["y_mask"])
         state["history"].append(dict(epoch=epoch + 1, train_loss=total / n, val_mae_mm=val_mae))
         state["epoch"] = epoch + 1
         if val_mae < state["best"]:
@@ -188,7 +188,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
 
     paths.metrics.mkdir(parents=True, exist_ok=True)
     (paths.metrics / f"{name}_train.json").write_text(json.dumps(dict(
-        run=name, seed=seed, scale=scale, n_train=n, n_val=len(val["X"]), best_val_mae_mm=state["best"],
+        run=name, seed=seed, scale=scale, n_train=n, n_val=len(val["y"]), best_val_mae_mm=state["best"],
         epochs=state["epoch"], history=state["history"], seconds=round(time.time() - t_start, 1),
         config={k: v for k, v in cfg.items()},
     ), indent=1, default=str))
@@ -199,7 +199,7 @@ def overfit_one_batch(cfg: dict, paths: Paths, device: str = "cpu", steps: int =
     """Debug check: the model must be able to memorise 64 windows."""
     cfg = resolve_residual(cfg, paths)
     data = prepare_data(cfg, paths)
-    X, y, m = _tensors(W.rescale(data["train"], data["scale"]), data["scale"], device)
+    X, y, m = _tensors(W.rescale(data["train"], data["scale"]), data["scale"], device, cfg["model"])
     X, y, m = X[:64], y[:64], m[:64]
     torch.manual_seed(cfg["seed"])
     model = build_model(cfg["model"]).to(device)

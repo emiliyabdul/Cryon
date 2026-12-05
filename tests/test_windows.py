@@ -1,5 +1,7 @@
 import numpy as np
 
+from cryon import windows as W
+
 H = np.array([1, 2, 3, 8, 15])
 NAMES = ("train", "val", "test")
 
@@ -75,3 +77,27 @@ def test_resample_marks_stale_as_filled():
     grid = np.array(["2020-01-01", "2020-01-13", "2020-02-24"], dtype="datetime64[D]")
     v, f = resample(np.array([[5.0, np.nan]], np.float32), dates, grid, 12)
     assert f.tolist() == [[False, False, True]] and v[0, 2] == 5.0
+
+
+def test_neighbour_series_is_annulus_mean():
+    from cryon.io import Cube
+    # 4 pixels on a line at 0, 1, 3, 10 km
+    x = np.array([0.0, 1.0, 3.0, 10.0])
+    disp = np.array([[0, 1], [10, 11], [20, 21], [99, 99]], np.float32)
+    c = Cube(name="t", dates=np.array(["2020-01-01", "2020-01-13"], "datetime64[D]"), disp=disp,
+             filled=np.zeros_like(disp, bool), lon=x, lat=x, quality=x, x_km=x, y_km=np.zeros(4),
+             pixel_id=np.arange(4))
+    n = W.neighbour_series(c, 1.5, 6.0)
+    np.testing.assert_allclose(n[0], disp[2])          # only pixel 2 lies 1.5-6 km from pixel 0
+    np.testing.assert_allclose(n[1], disp[2])          # pixel 2 is 2 km away; pixel 0 is too close
+    np.testing.assert_allclose(n[2], (disp[0] + disp[1]) / 2)
+    assert np.isnan(n[3]).all()                        # no neighbour in range
+
+
+def test_windows_carry_neighbour_channel_without_future(windows, cfg):
+    for d in windows.values():
+        assert d["Xn"].shape == d["X"].shape[:2] + (1,)
+        np.testing.assert_allclose(d["Xn"][:, -1, 0], 0.0, atol=1e-6)  # relative to its own last (t0) value
+        assert np.isfinite(d["Xn"]).all()
+        assert W.model_input(d, {"spatial": True}).shape[2] == 3
+        assert W.model_input(d, {}).shape[2] == 2

@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parents[2]
 CONFIGS = REPO / "configs"
 
 MODELS = ("cnn", "lstm")
-EXTRA_MODELS = ("cnn_res", "lstm_res")  # extra experiment, not in the plan: residual on the mean baseline
+EXTRA_MODELS = ("cnn_res", "lstm_res", "cnn_sp", "lstm_sp")  # extra experiments, not in the plan: residual on the mean baseline (+ neighbour input for *_sp)
 
 
 def load_yaml(path: str | Path) -> dict:
