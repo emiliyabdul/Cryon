@@ -37,9 +37,35 @@ class LSTMForecaster(nn.Module):
         return self.head(out[:, -1])
 
 
+class ResidualOnMean(nn.Module):
+    """Extra experiment (not in the plan): forecast = mean of the last k inputs + learned correction.
+
+    The mean of the last k values is the best baseline on the LiCSAR data. The inner
+    network's head starts at zero, so an untrained model equals that baseline and
+    training only learns what the mean misses.
+    """
+
+    def __init__(self, inner: nn.Module, k: int):
+        super().__init__()
+        self.inner, self.k = inner, int(k)
+        nn.init.zeros_(inner.head.weight)
+        nn.init.zeros_(inner.head.bias)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        base = x[:, -self.k:, 0].mean(dim=1, keepdim=True)  # inputs are relative to the last value, like y
+        return base + self.inner(x)
+
+
 def build_model(cfg: dict, n_out: int = 5, in_ch: int = 2) -> nn.Module:
     if cfg["type"] == "cnn":
-        return CausalCNN1D(in_ch, cfg["channels"], cfg["kernel"], cfg["dilations"], cfg["dropout"], n_out)
-    if cfg["type"] == "lstm":
-        return LSTMForecaster(in_ch, cfg["hidden"], cfg["layers"], cfg["dropout"], n_out)
-    raise ValueError(f"unknown model type {cfg['type']!r}")
+        net = CausalCNN1D(in_ch, cfg["channels"], cfg["kernel"], cfg["dilations"], cfg["dropout"], n_out)
+    elif cfg["type"] == "lstm":
+        net = LSTMForecaster(in_ch, cfg["hidden"], cfg["layers"], cfg["dropout"], n_out)
+    else:
+        raise ValueError(f"unknown model type {cfg['type']!r}")
+    k = cfg.get("residual_k")
+    if k is None:
+        return net
+    if not isinstance(k, int) or k < 1:
+        raise ValueError(f"residual_k must be resolved to a positive int before building, got {k!r}")
+    return ResidualOnMean(net, k)

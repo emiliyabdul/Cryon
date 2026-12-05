@@ -1,0 +1,8 @@
+type: cnn
+layers: 4
+channels: 64
+kernel: 3
+dilations: [1, 2, 4, 8]
+dropout: 0.1
+name: cnn_res
+residual_k: auto   # extra experiment: mean of the last k inputs + learned correction; auto = k chosen for the mean baseline on the training area (val split)

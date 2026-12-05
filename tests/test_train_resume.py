@@ -69,3 +69,33 @@ def test_model_output_shapes():
     for t in ({"type": "cnn", "channels": 64, "kernel": 3, "dilations": [1, 2, 4, 8], "dropout": 0.1},
               {"type": "lstm", "hidden": 64, "layers": 2, "dropout": 0.1}):
         assert build_model(t)(torch.randn(4, 30, 2)).shape == (4, 5)
+
+
+def test_untrained_residual_model_equals_mean_baseline():
+    import numpy as np
+    from cryon.baselines import mean_last
+    from cryon.config import load_yaml, CONFIGS
+    for m in ("cnn_res", "lstm_res"):
+        mc = load_yaml(CONFIGS / "models" / f"{m}.yaml")
+        mc["residual_k"] = 6
+        net = build_model(mc).eval()
+        x = torch.randn(32, 30, 2)
+        with torch.no_grad():
+            out = net(x).numpy()
+        np.testing.assert_allclose(out, mean_last(x[:, :, 0].numpy().astype(np.float64), 6), atol=1e-5)
+
+
+def test_residual_run_trains_resumes_and_reloads(tmp_path, cfg, area):
+    import json
+    from cryon.evaluate import evaluate_baselines
+    paths = _setup(tmp_path, cfg, area)
+    paths.metrics.mkdir(parents=True, exist_ok=True)
+    evaluate_baselines("A", paths)
+    k = json.loads((paths.metrics / "baselines_A.json").read_text())["families"]["mean"]["param"]
+    c = run_cfg("e1", "lstm_res", 0, OV)
+    assert c["name"] == "E1_lstm_res_s0"
+    train(c, paths, stop_after_epoch=1)
+    state = train(run_cfg("e1", "lstm_res", 0, OV), paths)
+    assert state["finished"]
+    net, ck = load_checkpoint(paths.checkpoints / "E1_lstm_res_s0" / "best.pt")
+    assert ck["cfg"]["model"]["residual_k"] == k and net.k == k

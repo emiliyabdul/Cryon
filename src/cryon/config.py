@@ -11,6 +11,7 @@ REPO = Path(__file__).resolve().parents[2]
 CONFIGS = REPO / "configs"
 
 MODELS = ("cnn", "lstm")
+EXTRA_MODELS = ("cnn_res", "lstm_res")  # extra experiment, not in the plan: residual on the mean baseline
 
 
 def load_yaml(path: str | Path) -> dict:

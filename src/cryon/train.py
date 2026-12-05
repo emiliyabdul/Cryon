@@ -18,7 +18,7 @@ import torch
 import torch.nn.functional as F
 
 from . import windows as W
-from .config import Paths, get_paths, load_yaml, CONFIGS, run_cfg, run_name
+from .config import EXTRA_MODELS, MODELS, Paths, get_paths, load_yaml, CONFIGS, run_cfg, run_name
 from .models import build_model
 from .split import Split
 
@@ -64,6 +64,24 @@ def masked_mae_mm(pred_mm: np.ndarray, y_mm: np.ndarray, mask: np.ndarray, cols=
     return float(np.abs(pred_mm - y_mm)[:, cols][mask[:, cols]].mean())
 
 
+def model_id(cfg: dict) -> str:
+    """Model name used in run names: cnn, lstm, or the extra cnn_res / lstm_res."""
+    return cfg["model"].get("name", cfg["model"]["type"])
+
+
+def resolve_residual(cfg: dict, paths: Paths) -> dict:
+    """residual_k: auto -> the window length chosen for the mean baseline on the training area (val split)."""
+    if cfg["model"].get("residual_k") != "auto":
+        return cfg
+    area = cfg["exp"]["train_area"]
+    f = paths.metrics / f"baselines_{area}.json"
+    if not f.exists():
+        raise SystemExit(f"{f} missing: run the baselines (cryon.evaluate) before residual models")
+    cfg["model"]["residual_k"] = int(json.loads(f.read_text())["families"]["mean"]["param"])
+    print(f"residual base: mean of last {cfg['model']['residual_k']} values ({area} baseline)", flush=True)
+    return cfg
+
+
 def prepare_data(cfg: dict, paths: Paths) -> dict:
     """Train/stop windows for the experiment, scaled with the right scale value."""
     exp, area = cfg["exp"], cfg["exp"]["train_area"]
@@ -72,7 +90,7 @@ def prepare_data(cfg: dict, paths: Paths) -> dict:
     scale = float(train["scale"])
     ft = exp.get("finetune")
     if exp.get("init_from"):  # E4 keeps area A's scaling value
-        src = paths.checkpoints / run_name(exp["init_from"], cfg["model"]["type"], cfg["seed"]) / "best.pt"
+        src = paths.checkpoints / run_name(exp["init_from"], model_id(cfg), cfg["seed"]) / "best.pt"
         scale = float(torch.load(src, map_location="cpu", weights_only=False)["scale"])
     if ft:  # E4/E5: 10 % pixel sample, fit on first 85 % of the training period, stop on the last 15 %
         keep = pixel_fraction_mask(train, ft["frac"], cfg["data"]["split"]["seed"])
@@ -111,6 +129,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
     max_epochs = ft.get("max_epochs", tc["max_epochs"])
     seed = cfg["seed"]
 
+    cfg = resolve_residual(cfg, paths)
     data = prepare_data(cfg, paths)
     scale = data["scale"]
     Xtr, ytr, mtr = _tensors(data["train"], scale, device)
@@ -121,7 +140,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
     np.random.seed(seed)
     model = build_model(cfg["model"]).to(device)
     if cfg["exp"].get("init_from"):
-        src = paths.checkpoints / run_name(cfg["exp"]["init_from"], cfg["model"]["type"], seed) / "best.pt"
+        src = paths.checkpoints / run_name(cfg["exp"]["init_from"], model_id(cfg), seed) / "best.pt"
         model.load_state_dict(torch.load(src, map_location=device, weights_only=False)["model"])
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=tc["weight_decay"])
 
@@ -178,6 +197,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
 
 def overfit_one_batch(cfg: dict, paths: Paths, device: str = "cpu", steps: int = 300) -> float:
     """Debug check: the model must be able to memorise 64 windows."""
+    cfg = resolve_residual(cfg, paths)
     data = prepare_data(cfg, paths)
     X, y, m = _tensors(W.rescale(data["train"], data["scale"]), data["scale"], device)
     X, y, m = X[:64], y[:64], m[:64]
@@ -204,7 +224,7 @@ def overfit_one_batch(cfg: dict, paths: Paths, device: str = "cpu", steps: int =
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--exp", required=True)
-    ap.add_argument("--model", required=True, choices=["cnn", "lstm"])
+    ap.add_argument("--model", required=True, choices=[*MODELS, *EXTRA_MODELS])
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--synthetic", action="store_true")
     ap.add_argument("--overfit", action="store_true")
