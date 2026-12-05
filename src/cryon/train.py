@@ -132,7 +132,7 @@ def train(cfg: dict, paths: Paths, device: str = "cpu", stop_after_epoch: int | 
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         state = {k: ck[k] for k in state}
-        torch.set_rng_state(ck["rng_cpu"])
+        torch.set_rng_state(ck["rng_cpu"].cpu())  # map_location=cuda moves it to the GPU
         if ck["finished"]:
             return state
         print(f"resuming {name} from epoch {state['epoch']}", flush=True)
