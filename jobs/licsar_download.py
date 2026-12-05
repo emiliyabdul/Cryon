@@ -98,7 +98,8 @@ def main():
     ap.add_argument("--out", default=os.environ.get("LICSAR_ROOT", "data/raw/licsar"))
     ap.add_argument("--start", default="20170101")
     ap.add_argument("--end", default="20221231")
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=32,
+                    help="parallel pairs; JASMIN limits each connection to ~0.1-0.3 MB/s")
     ap.add_argument("--ceda", action="store_true",
                     help="download only the pairs archived at CEDA (skipped by default)")
     ap.add_argument("--speedtest", action="store_true")
@@ -118,10 +119,12 @@ def main():
     geoc = os.path.join(a.out, a.frame, "GEOC")
     os.makedirs(geoc, exist_ok=True)
 
-    for tpl in META:
-        name = tpl.format(f=a.frame)
-        if download(f"{frame_url}/metadata/{name}", os.path.join(geoc, name)) < 0:
-            print(f"warning: metadata {name} not downloaded", flush=True)
+    names = [tpl.format(f=a.frame) for tpl in META]
+    with cf.ThreadPoolExecutor(len(names)) as ex:  # the server limits speed per connection
+        sizes = ex.map(lambda n: download(f"{frame_url}/metadata/{n}", os.path.join(geoc, n)), names)
+        for name, n in zip(names, sizes):
+            if n < 0:
+                print(f"warning: metadata {name} not downloaded", flush=True)
 
     html = fetch(f"{frame_url}/interferograms/").decode(errors="replace")
     pairs = sorted({p for p in re.findall(r"(\d{8}_\d{8})", html)
