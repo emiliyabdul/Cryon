@@ -2,7 +2,8 @@
 
     python -m cryon.predict [--synthetic] [--out app/backend/data]
 
-Forecast model: the E1 network (trained on area A) with the lowest validation MAE.
+Forecast model: the E1 network (trained on area A) with the lowest validation MAE, among
+the planned models and the extra residual/spatial ones that have been trained.
 It is shown for both areas; for B it is the transferred, un-tuned model.
 The band is the 90th percentile of absolute validation errors per horizon.
 """
@@ -19,7 +20,7 @@ import torch
 from . import baselines as B
 from . import windows as W
 from .audit import velocity_mm_yr
-from .config import CONFIGS, MODELS, REPO, Paths, data_cfg, get_paths, load_yaml, run_name
+from .config import CONFIGS, EXTRA_MODELS, MODELS, REPO, Paths, data_cfg, get_paths, load_yaml, run_name
 from .io import Cube
 from .train import load_checkpoint, predict_mm
 
@@ -50,20 +51,26 @@ def data_source(paths: Paths) -> str:
 BAND_Q = 0.90
 
 
-def inputs_at(cube: Cube, t0: int, cfg: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Window inputs at origin t0 for every pixel. Returns X (n,30,2) in mm, d_last, usable mask."""
+def inputs_at(cube: Cube, t0: int, cfg: dict, neigh: np.ndarray | None = None):
+    """Window inputs at origin t0 for every pixel: X (n,30,2) in mm, d_last, usable mask,
+    and Xn (n,30,1) in mm when the neighbour series is given (spatial models), else None."""
     Wn = cfg["window"]
     inp = cube.disp[:, t0 - Wn + 1 : t0 + 1]
     fl = cube.filled[:, t0 - Wn + 1 : t0 + 1]
     ok = ~np.isnan(inp).any(1) & (W.max_true_run(fl) <= cfg["filter"]["max_filled_run"])
     d_last = np.where(ok, inp[:, -1], 0.0)
     X = np.stack([np.nan_to_num(inp) - d_last[:, None], fl.astype(np.float32)], axis=2).astype(np.float32)
-    return X, d_last.astype(np.float32), ok
+    Xn = None
+    if neigh is not None:  # same construction as windows.build_set
+        nin = neigh[:, t0 - Wn + 1 : t0 + 1]
+        nin = np.where(np.isfinite(nin), nin, np.nan_to_num(inp))
+        Xn = (nin - nin[:, -1:])[:, :, None].astype(np.float32)
+    return X, d_last.astype(np.float32), ok, Xn
 
 
 def pick_model(paths: Paths, seeds: list[int], device: str):
     best = None
-    for m in MODELS:
+    for m in (*MODELS, *EXTRA_MODELS):
         for s in seeds:
             p = paths.checkpoints / run_name("E1", m, s) / "best.pt"
             if p.exists():
@@ -95,6 +102,11 @@ def export(paths: Paths, out: Path, seeds: list[int], synthetic: bool, device: s
         rows = np.flatnonzero(np.isin(cube.pixel_id, list(split_of)))
         sub = cube.subset(rows)
         G = len(cube.dates)
+        mcfg = ck["cfg"]["model"]
+        neigh = None
+        if mcfg.get("spatial"):
+            wc = cfg["windows"]
+            neigh = W.neighbour_series(cube, wc["neigh_inner_km"], wc["neigh_outer_km"])[rows]
         np.savez_compressed(out / f"series_{area}.npz", pixel_id=sub.pixel_id, dates=sub.dates,
                             disp=sub.disp, filled=sub.filled.astype(np.uint8))
 
@@ -110,12 +122,13 @@ def export(paths: Paths, out: Path, seeds: list[int], synthetic: bool, device: s
 
         # baseline = best family on validation; refit on train, apply to the export windows
         for kind, t0 in (("backtest", G - 1 - int(hs.max())), ("forecast", G - 1)):
-            X, d_last, ok = inputs_at(sub, t0, cfg)
+            X, d_last, ok, Xn = inputs_at(sub, t0, cfg, neigh)
             if not ok.any():
                 continue
             Xs = X.copy()
             Xs[:, :, 0] /= scale
-            pred = predict_mm(net, Xs, scale, device)
+            model_in = W.model_input({"X": Xs, "Xn": Xn / scale if Xn is not None else None}, mcfg)
+            pred = predict_mm(net, model_in, scale, device)
             res = B.run_baselines(wins["train"], wins["val"], {"X": Xs, "scale": np.float32(scale)})
             fam = res["_best"]
             base_best[area] = {"family": fam, "param": res[fam]["param"]}
