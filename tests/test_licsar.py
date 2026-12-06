@@ -185,3 +185,16 @@ def test_spatial_highpass_removes_regional_field_and_keeps_local_bowl():
     centre = np.argmin(np.hypot(x, y))
     np.testing.assert_allclose(out[centre, 5], -20.0, atol=2.0)  # bowl kept
     assert np.isnan(out[5, 3])
+
+
+def test_highpass_note_only_when_filter_was_used(tmp_path):
+    import json
+    from cryon.config import Paths
+    from cryon.predict import highpass_note
+    p = Paths(tmp_path, tmp_path / "splits")
+    assert highpass_note(p) == ""
+    p.raw.mkdir(parents=True)
+    (p.raw / "licsar_manifest.json").write_text(json.dumps({"settings": {"highpass_km": 10}}))
+    assert "within 10 km" in highpass_note(p)
+    (p.raw / "licsar_manifest.json").write_text(json.dumps({"settings": {}}))
+    assert highpass_note(p) == ""

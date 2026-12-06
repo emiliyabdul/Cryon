@@ -43,6 +43,16 @@ LOS_NOTE = {
 LOS_NOTE["synthetic"] = LOS_NOTE["flatsim"]
 
 
+def highpass_note(paths: Paths) -> str:
+    """Extra LOS note when cryon.licsar applied the per-date spatial high-pass (v2), else ''."""
+    man = paths.raw / "licsar_manifest.json"
+    r = json.loads(man.read_text()).get("settings", {}).get("highpass_km") if man.exists() else None
+    if not r:
+        return ""
+    return (f" On each date the mean of the pixels within {r:g} km was subtracted to remove atmospheric delay, "
+            f"so values show motion relative to the surroundings; regional motion wider than about {r:g} km is not shown.")
+
+
 def data_source(paths: Paths) -> str:
     """'licsar' when the raw areas came from cryon.licsar, else 'flatsim'."""
     return "licsar" if (paths.raw / "licsar_manifest.json").exists() else "flatsim"
@@ -156,7 +166,7 @@ def export(paths: Paths, out: Path, seeds: list[int], synthetic: bool, device: s
         "synthetic": synthetic,
         "data_notice": "SYNTHETIC DATA: generated for pipeline testing, not real ground motion." if synthetic else None,
         "disclaimer": DISCLAIMER, "attribution": ATTRIBUTION[source], "source": source,
-        "los_note": LOS_NOTE[source],
+        "los_note": LOS_NOTE[source] + ("" if synthetic else highpass_note(paths)),
         "areas": {k: {"name": v["name"], "bbox": v["bbox"]} for k, v in areas["areas"].items()},
         "horizons": hs.tolist(), "step_days": cfg["step_days"], "window": cfg["window"],
         "dates": {a: [str(d) for d in Cube.load(paths.processed / f"cube_{a}.npz").dates[[0, -1]]] for a in ("A", "B")},
