@@ -1,0 +1,139 @@
+{
+ "run": "E4_lstm_sp_s1",
+ "seed": 1,
+ "scale": 5.083469390869141,
+ "n_train": 75823,
+ "n_val": 5880,
+ "best_val_mae_mm": 3.141918182373047,
+ "epochs": 6,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.150620937347412
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.2094460330606678,
+   "val_mae_mm": 3.141918182373047
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.20847728144620523,
+   "val_mae_mm": 3.1451921463012695
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.20804645992433154,
+   "val_mae_mm": 3.147953987121582
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.20765563138476364,
+   "val_mae_mm": 3.1605403423309326
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.2073760766490256,
+   "val_mae_mm": 3.1609573364257812
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.20717573259085997,
+   "val_mae_mm": 3.1590206623077393
+  }
+ ],
+ "seconds": 3.3,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_sp",
+   "spatial": true,
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E4",
+   "question": "Does a little local data help?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": "E1",
+   "finetune": {
+    "frac": 0.1,
+    "lr": 0.0001,
+    "max_epochs": 30,
+    "fit_time_frac": 0.85
+   }
+  },
+  "seed": 1,
+  "name": "E4_lstm_sp_s1"
+ }
+}

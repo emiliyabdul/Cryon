@@ -1,0 +1,163 @@
+{
+ "run": "E1_lstm_sp_s0",
+ "seed": 0,
+ "scale": 5.083469390869141,
+ "n_train": 446010,
+ "n_val": 28503,
+ "best_val_mae_mm": 3.535926103591919,
+ "epochs": 12,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.5742077827453613
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.23362613758000633,
+   "val_mae_mm": 3.545407295227051
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2288235346827041,
+   "val_mae_mm": 3.5391151905059814
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.22795453995492293,
+   "val_mae_mm": 3.5388262271881104
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.22747315419790431,
+   "val_mae_mm": 3.5370571613311768
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.22705158627820907,
+   "val_mae_mm": 3.5366570949554443
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.2266615546032847,
+   "val_mae_mm": 3.536881446838379
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.22632767188884745,
+   "val_mae_mm": 3.535926103591919
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.2260086142657458,
+   "val_mae_mm": 3.5368945598602295
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.22571330836932677,
+   "val_mae_mm": 3.536874294281006
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.22540721533325273,
+   "val_mae_mm": 3.5394740104675293
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.22512510087699308,
+   "val_mae_mm": 3.539454936981201
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.2248465582923166,
+   "val_mae_mm": 3.5402517318725586
+  }
+ ],
+ "seconds": 31.9,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_sp",
+   "spatial": true,
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E1",
+   "question": "Can the model learn A?",
+   "train_area": "A",
+   "test_area": "A",
+   "init_from": null
+  },
+  "seed": 0,
+  "name": "E1_lstm_sp_s0"
+ }
+}

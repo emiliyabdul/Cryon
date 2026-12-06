@@ -1,0 +1,188 @@
+{
+ "run": "E5_cnn_res_s0",
+ "seed": 0,
+ "scale": 4.947158336639404,
+ "n_train": 75823,
+ "n_val": 5880,
+ "best_val_mae_mm": 3.127845048904419,
+ "epochs": 15,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.257671594619751
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.23173257170462383,
+   "val_mae_mm": 3.153975248336792
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.21998470196834244,
+   "val_mae_mm": 3.1440417766571045
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.21806054876093206,
+   "val_mae_mm": 3.1323068141937256
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.2174091276610289,
+   "val_mae_mm": 3.1377058029174805
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.21701432453115704,
+   "val_mae_mm": 3.1341311931610107
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.2167968308397132,
+   "val_mae_mm": 3.1343436241149902
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.2165507995224118,
+   "val_mae_mm": 3.133415937423706
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.21639236542572568,
+   "val_mae_mm": 3.1311635971069336
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.21632454558740608,
+   "val_mae_mm": 3.131078004837036
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.21601692490515406,
+   "val_mae_mm": 3.127845048904419
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.2159170941389577,
+   "val_mae_mm": 3.130025863647461
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.21564682581009872,
+   "val_mae_mm": 3.1305325031280518
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.21563056361060845,
+   "val_mae_mm": 3.1297073364257812
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.2153458617862567,
+   "val_mae_mm": 3.132305860519409
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.21539454850550024,
+   "val_mae_mm": 3.1311087608337402
+  }
+ ],
+ "seconds": 6.9,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "cnn",
+   "layers": 4,
+   "channels": 64,
+   "kernel": 3,
+   "dilations": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "dropout": 0.1,
+   "name": "cnn_res",
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E5",
+   "question": "Does starting from A help?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null,
+   "finetune": {
+    "frac": 0.1,
+    "fit_time_frac": 0.85
+   }
+  },
+  "seed": 0,
+  "name": "E5_cnn_res_s0"
+ }
+}

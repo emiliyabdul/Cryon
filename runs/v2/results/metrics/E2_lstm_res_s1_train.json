@@ -1,0 +1,137 @@
+{
+ "run": "E2_lstm_res_s1",
+ "seed": 1,
+ "scale": 4.947158336639404,
+ "n_train": 951675,
+ "n_val": 44307,
+ "best_val_mae_mm": 3.3151910305023193,
+ "epochs": 7,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.364060878753662
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.22701576174021074,
+   "val_mae_mm": 3.3175950050354004
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.22241351216255634,
+   "val_mae_mm": 3.3151910305023193
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.22169379315316595,
+   "val_mae_mm": 3.321204423904419
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.22124547426983435,
+   "val_mae_mm": 3.3172109127044678
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.2209315992755448,
+   "val_mae_mm": 3.3270533084869385
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.22063252644728715,
+   "val_mae_mm": 3.3177669048309326
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.22035083676222528,
+   "val_mae_mm": 3.320014715194702
+  }
+ ],
+ "seconds": 38.4,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_res",
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E2",
+   "question": "Can the model learn B?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null
+  },
+  "seed": 1,
+  "name": "E2_lstm_res_s1"
+ }
+}

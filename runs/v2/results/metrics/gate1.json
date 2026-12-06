@@ -1,0 +1,19 @@
+{
+ "areas": {
+  "A": {
+   "train_windows": 446010,
+   "train_windows_ok": true,
+   "blocks_with_enough_pixels": 37,
+   "blocks_ok": true,
+   "block_km": 10.0
+  },
+  "B": {
+   "train_windows": 951675,
+   "train_windows_ok": true,
+   "blocks_with_enough_pixels": 78,
+   "blocks_ok": true,
+   "block_km": 10.0
+  }
+ },
+ "pass": true
+}

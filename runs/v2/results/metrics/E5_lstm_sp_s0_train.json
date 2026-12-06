@@ -1,0 +1,232 @@
+{
+ "run": "E5_lstm_sp_s0",
+ "seed": 0,
+ "scale": 4.947158336639404,
+ "n_train": 75823,
+ "n_val": 5880,
+ "best_val_mae_mm": 3.138544797897339,
+ "epochs": 25,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.257671594619751
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.2361422769114423,
+   "val_mae_mm": 3.230776786804199
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2338626379759079,
+   "val_mae_mm": 3.209897994995117
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.22578244758900928,
+   "val_mae_mm": 3.1675682067871094
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.22174175088805861,
+   "val_mae_mm": 3.168534755706787
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.2205454920507648,
+   "val_mae_mm": 3.158097743988037
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.21995863835128776,
+   "val_mae_mm": 3.15402889251709
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.21946164345964683,
+   "val_mae_mm": 3.1615655422210693
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.2191874329746772,
+   "val_mae_mm": 3.163806915283203
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.21887107578561932,
+   "val_mae_mm": 3.15254807472229
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.21873795510740784,
+   "val_mae_mm": 3.1504228115081787
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.2184757169178811,
+   "val_mae_mm": 3.1712722778320312
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.21833530073389273,
+   "val_mae_mm": 3.147479295730591
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.2181189034358238,
+   "val_mae_mm": 3.1443629264831543
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.21800352987413701,
+   "val_mae_mm": 3.1482796669006348
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.21783219086462444,
+   "val_mae_mm": 3.144922971725464
+  },
+  {
+   "epoch": 16,
+   "train_loss": 0.21784167905967444,
+   "val_mae_mm": 3.1575236320495605
+  },
+  {
+   "epoch": 17,
+   "train_loss": 0.2177644020861946,
+   "val_mae_mm": 3.1452314853668213
+  },
+  {
+   "epoch": 18,
+   "train_loss": 0.21760883008647014,
+   "val_mae_mm": 3.1424105167388916
+  },
+  {
+   "epoch": 19,
+   "train_loss": 0.21746966353139352,
+   "val_mae_mm": 3.16084885597229
+  },
+  {
+   "epoch": 20,
+   "train_loss": 0.21738900879465717,
+   "val_mae_mm": 3.138544797897339
+  },
+  {
+   "epoch": 21,
+   "train_loss": 0.21718476179510077,
+   "val_mae_mm": 3.1746058464050293
+  },
+  {
+   "epoch": 22,
+   "train_loss": 0.2171699725803961,
+   "val_mae_mm": 3.155825138092041
+  },
+  {
+   "epoch": 23,
+   "train_loss": 0.21705379720248177,
+   "val_mae_mm": 3.1662468910217285
+  },
+  {
+   "epoch": 24,
+   "train_loss": 0.2170403725147961,
+   "val_mae_mm": 3.144160747528076
+  },
+  {
+   "epoch": 25,
+   "train_loss": 0.21697285337716526,
+   "val_mae_mm": 3.148282766342163
+  }
+ ],
+ "seconds": 11.6,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_sp",
+   "spatial": true,
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E5",
+   "question": "Does starting from A help?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null,
+   "finetune": {
+    "frac": 0.1,
+    "fit_time_frac": 0.85
+   }
+  },
+  "seed": 0,
+  "name": "E5_lstm_sp_s0"
+ }
+}

@@ -4,7 +4,7 @@
  "disclaimer": "Screening and prioritisation only; not a substitute for GNSS, field inspection, engineering assessment or official hazard monitoring. Cryon does not predict earthquakes, eruptions or infrastructure failure.",
  "attribution": "Interferograms: COMET-LiCSAR (contains modified Copernicus Sentinel-1 data analysed by COMET); time series inverted by Cryon. Non-commercial research use.",
  "source": "licsar",
- "los_note": "Values are along the satellite line of sight (LOS), not vertical, in mm relative to the first date. Positive = towards the satellite (uplift or westward motion on this ascending, east-looking track).",
+ "los_note": "Values are along the satellite line of sight (LOS), not vertical, in mm relative to the first date. Positive = towards the satellite (uplift or westward motion on this ascending, east-looking track). On each date the mean of the pixels within 10 km was subtracted to remove atmospheric delay, so values show motion relative to the surroundings; regional motion wider than about 10 km is not shown.",
  "areas": {
   "A": {
    "name": "Ganja / Mingachevir / western Kura lowland",
@@ -47,37 +47,37 @@
  "model": {
   "type": "lstm",
   "seed": 0,
-  "val_mae_mm": 7.034675121307373,
+  "val_mae_mm": 3.522263288497925,
   "trained_on": "A",
-  "scale_mm": 12.761613845825195,
+  "scale_mm": 5.083469390869141,
   "note": "Area B uses the model trained on A without fine-tuning."
  },
  "baseline": {
   "A": {
-   "family": "mean",
-   "param": 12
+   "family": "ridge",
+   "param": 10.0
   },
   "B": {
-   "family": "mean",
-   "param": 12
+   "family": "ridge",
+   "param": 10.0
   }
  },
  "band": {
   "quantile": 0.9,
   "mm_per_horizon": {
    "A": [
-    16.112802505493164,
-    15.94615364074707,
-    15.98794174194336,
-    14.966011047363281,
-    10.91836929321289
+    7.948463439941406,
+    8.023099899291992,
+    8.217717170715332,
+    8.319862365722656,
+    5.899302959442139
    ],
    "B": [
-    17.260578155517578,
-    17.172122955322266,
-    17.224166870117188,
-    18.025699615478516,
-    8.888910293579102
+    7.568421363830566,
+    7.647635459899902,
+    7.543479919433594,
+    7.805338382720947,
+    4.342172622680664
    ]
   },
   "source": "validation errors of this model, per area"
