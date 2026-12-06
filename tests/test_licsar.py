@@ -164,3 +164,24 @@ def test_report_metrics_perfect_and_persistence():
     assert r["mae"][0] == 0 and r["r2"][0] == 1 and r["within_5mm_main"] == 1 and r["direction_acc"][0] == 1
     z = metrics(np.zeros_like(y), y, m)
     assert z["direction_acc"][0] == 0 and abs(z["r2"][0]) < 0.05
+
+
+def test_spatial_highpass_removes_regional_field_and_keeps_local_bowl():
+    from cryon.licsar import spatial_highpass
+    g = np.arange(0, 0.4, 0.005)  # 80 x 80 pixels of ~0.5 km
+    lon, lat = (a.ravel() + b for a, b in zip(np.meshgrid(g, g), (46.0, 40.5)))
+    x, y = (lon - 46.2) * 85, (lat - 40.7) * 111  # km from the centre
+    rng = np.random.default_rng(5)
+    disp = np.empty((len(lon), 6), np.float32)
+    bowl = -20.0 * np.exp(-(x ** 2 + y ** 2) / (2 * 0.8 ** 2))  # ~2 km wide bowl, -20 mm
+    for e in range(6):  # long-wavelength atmosphere per date (~40 km), plus the bowl growing in time
+        a, b = rng.normal(0, 10, 2)
+        disp[:, e] = a * np.sin(x / 25 + b) + 0.2 * e * bowl
+    disp[5, 3] = np.nan
+    out = spatial_highpass(disp, lon, lat, radius_km=10, min_pixels=50)
+    far = np.hypot(x, y) > 8
+    interior = (np.abs(x) < 12) & (np.abs(y) < 12)
+    assert np.nanstd(out[far & interior]) < 0.25 * np.nanstd(disp[far & interior])  # atmosphere mostly gone
+    centre = np.argmin(np.hypot(x, y))
+    np.testing.assert_allclose(out[centre, 5], -20.0, atol=2.0)  # bowl kept
+    assert np.isnan(out[5, 3])

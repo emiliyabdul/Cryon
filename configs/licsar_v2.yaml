@@ -21,5 +21,10 @@ chunk: 2000
 loop_closure: true      # drop unwrapping errors found by triplet loop closure
 loop_ifg_rad: 1.5       # drop an interferogram if all its loops have closure RMS above this (LiCSBAS default)
 loop_cell_rad: 3.1416   # mask a cell of an interferogram if all its loops are off by more than half a cycle there
-gacos: auto             # GACOS troposphere per epoch (GACOS/<date>.sltd.geo.tif); auto = use only if it lowers the noise
+gacos: false            # GACOS troposphere per epoch (GACOS/<date>.sltd.geo.tif); auto = use only if it lowers the noise. Off: CEDA served only 21/178 epochs on 2026-12-06
 weighted_inversion: true  # weight each observation by its coherence (inverse phase variance)
+# Per-date spatial high-pass, used instead of GACOS (CEDA download server returned HTTP 500 on 2026-12-06).
+# Each date minus the mean of pixels within highpass_km: removes atmosphere (variogram range 34-41 km),
+# keeps 1-3 km bowls; motion wider than ~10 km is removed too (target = motion relative to surroundings).
+highpass_km: 10
+highpass_min_pixels: 50

@@ -354,6 +354,33 @@ def invert(obs: np.ndarray, pairs: list[str], epochs: np.ndarray, gamma: float, 
     return out
 
 
+def spatial_highpass(disp: np.ndarray, lon: np.ndarray, lat: np.ndarray, radius_km: float,
+                     min_pixels: int = 50) -> np.ndarray:
+    """Subtract, on each date, the mean of the other pixels within radius_km (NaN-aware).
+
+    Removes the long-wavelength part of each date (turbulent troposphere, ~30-40 km range
+    here) and keeps local motion (bowls of 1-3 km). Each date uses only its own values, so
+    no information moves between dates. Motion wider than ~radius_km is removed too: the
+    result is displacement relative to the surroundings. NaN where fewer than min_pixels
+    neighbours are valid.
+    """
+    from scipy.sparse import csr_matrix
+    from scipy.spatial import cKDTree
+
+    lat0 = np.deg2rad(np.mean(lat))
+    xy = np.column_stack([(lon - lon.mean()) * 111.32 * np.cos(lat0), (lat - lat.mean()) * 110.57])
+    pairs = cKDTree(xy).query_pairs(radius_km, output_type="ndarray")
+    i = np.concatenate([pairs[:, 0], pairs[:, 1]])
+    j = np.concatenate([pairs[:, 1], pairs[:, 0]])
+    del pairs
+    A = csr_matrix((np.ones(len(i), np.float32), (i, j)), shape=(len(xy), len(xy)))
+    ok = np.isfinite(disp)
+    s = A @ np.where(ok, disp, 0.0).astype(np.float32)
+    n = A @ ok.astype(np.float32)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(n >= min_pixels, disp - s / n, np.nan).astype(np.float32)
+
+
 def build_area(name: str, geoc: Path, frame: str, pairs: list[str], bbox, cfg: dict) -> RawArea:
     epochs = epochs_of(pairs)
     print(f"{name}: {len(pairs)} interferograms, {len(epochs)} epochs {epochs[0]}..{epochs[-1]}", flush=True)
@@ -366,13 +393,22 @@ def build_area(name: str, geoc: Path, frame: str, pairs: list[str], bbox, cfg: d
           flush=True)
     wts = r["weights"][:, keep] if r["weights"] is not None else None
     disp = invert(r["obs"][:, keep], pairs, epochs, cfg["nsbas_gamma"], cfg["chunk"], wts)
+    extra = {}
+    if cfg.get("highpass_km"):
+        before = float(np.nanmedian(np.nanstd(disp, axis=0)))
+        disp = spatial_highpass(disp, r["lon"][keep], r["lat"][keep], cfg["highpass_km"],
+                                cfg.get("highpass_min_pixels", 50))
+        after = float(np.nanmedian(np.nanstd(disp, axis=0)))
+        extra["highpass"] = {"radius_km": cfg["highpass_km"], "median_spatial_std_per_date_mm": [before, after]}
+        print(f"{name}: spatial high-pass {cfg['highpass_km']} km: median spatial std per date "
+              f"{before:.1f} -> {after:.1f} mm", flush=True)
     raw = RawArea(
         name=name, dates=epochs, disp=disp,
         lon=r["lon"][keep], lat=r["lat"][keep],
         quality=r["coherence"][keep].astype(np.float32),
         water=r["land"][keep] < cfg["min_land_frac"],
     )
-    return raw, {"noise_steps_mm": r["noise"], **r["info"]}
+    return raw, {"noise_steps_mm": r["noise"], **r["info"], **extra}
 
 
 def main() -> None:
