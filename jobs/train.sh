@@ -19,6 +19,7 @@ MODELS=${2:-cnn lstm}
 SEEDS=${3:-0 1 2}
 
 nvidia-smi -L
+echo "run: ${CRYON_RUN:-v1 (repo root)}"  # CRYON_RUN=v2 writes to runs/v2/
 for model in $MODELS; do
   for seed in $SEEDS; do
     echo "$(date -Is) $EXP $model seed $seed"

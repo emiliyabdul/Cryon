@@ -66,3 +66,101 @@ def test_design_is_none_when_switched_off():
     from cryon.licsar import _design
     x = np.arange(10.0)
     assert _design(x, x, x, {}) is None
+
+
+def test_loop_closure_masks_unwrapping_error_only_in_bad_ifg():
+    from cryon.licsar import loop_closure
+    pairs, ep = _network(n_ep=6, links=2)
+    rng = np.random.default_rng(2)
+    truth = np.cumsum(rng.normal(0, 3, (200, len(ep))), axis=1)
+    idx = {str(e).replace("-", ""): i for i, e in enumerate(ep)}
+    obs = np.stack([truth[:, idx[p[9:]]] - truth[:, idx[p[:8]]] for p in pairs]).astype(np.float32)
+    bad = pairs.index(f"{str(ep[2]).replace('-', '')}_{str(ep[4]).replace('-', '')}")
+    err = obs.copy()
+    err[bad, :4] += 27.7  # one phase cycle in 2 % of the cells: those cells are masked, the ifg stays
+    lc = loop_closure(err, pairs, cell_thr=13.9, ifg_thr=6.6)
+    assert lc["cell_mask"][bad, :4].all() and not lc["cell_mask"][bad, 4:].any()
+    others = [k for k in range(len(pairs)) if k != bad]
+    assert not lc["cell_mask"][others].any()  # the other ifgs of that loop have good loops elsewhere
+    assert not lc["bad_ifg"].any()
+    err[bad, :40] += 27.7  # 20 % of the cells: loop RMS ~12 mm, the whole ifg is dropped
+    lc = loop_closure(err, pairs, cell_thr=13.9, ifg_thr=6.6)
+    assert np.flatnonzero(lc["bad_ifg"]).tolist() == [bad]
+
+
+def test_weighted_inversion_downweights_a_noisy_interferogram():
+    pairs, ep = _network(n_ep=8, links=3)
+    truth = np.tile(np.arange(len(ep), dtype=float), (3, 1))
+    idx = {str(e).replace("-", ""): i for i, e in enumerate(ep)}
+    obs = np.stack([truth[:, idx[p[9:]]] - truth[:, idx[p[:8]]] for p in pairs]).astype(np.float32)
+    obs[4] += 10.0
+    w = np.ones_like(obs)
+    w[4] = 1e-3
+    plain = invert(obs, pairs, ep, gamma=1e-4)
+    weighted = invert(obs, pairs, ep, gamma=1e-4, weights=w)
+    assert np.abs(weighted - truth).max() < 0.05 < np.abs(plain - truth).max()
+
+
+def _write_tif(path, a):
+    import rasterio
+    from rasterio.transform import from_origin
+    with rasterio.open(path, "w", driver="GTiff", height=a.shape[0], width=a.shape[1], count=1, dtype="float32",
+                       crs="EPSG:4326", transform=from_origin(45.0, 41.0, 0.001, 0.001)) as r:
+        r.write(a.astype(np.float32), 1)
+
+
+def test_read_area_gacos_and_loop_closure(tmp_path):
+    from cryon.licsar import read_area
+    pairs, ep = _network(n_ep=6, links=2)
+    days = [str(e).replace("-", "") for e in ep]
+    geoc, gdir = tmp_path / "GEOC", tmp_path / "GACOS"
+    gdir.mkdir()
+    yy, xx = np.mgrid[0:50, 0:50] / 50.0
+    rng = np.random.default_rng(3)
+    tropo = {}
+    for d in days:  # smooth, non-planar delay per epoch (rad)
+        a, b, c = rng.normal(0, 2, 3)
+        tropo[d] = a * np.sin(3 * xx + b) * np.cos(2 * yy + c)
+        _write_tif(gdir / f"{d}.sltd.geo.tif", tropo[d])
+    bad = f"{days[2]}_{days[4]}"
+    for p in pairs:
+        (geoc / p).mkdir(parents=True)
+        unw = tropo[p[9:]] - tropo[p[:8]] + 10.0
+        if p == bad:
+            unw[:10, :10] += 2 * np.pi
+        _write_tif(geoc / p / f"{p}.geo.unw.tif", unw)
+        _write_tif(geoc / p / f"{p}.geo.cc.tif", np.full((50, 50), 255.0))
+    cfg = {"multilook": 5, "min_coherence": 0.3, "min_valid_frac": 0.5, "wavelength_m": 0.05546576,
+           "loop_closure": True, "loop_ifg_rad": 1.5, "loop_cell_rad": np.pi, "gacos": "auto",
+           "weighted_inversion": True}
+    r = read_area(geoc, "F", pairs, (45.0, 40.95, 45.05, 41.0), cfg)
+    k = pairs.index(bad)
+    cells = np.isnan(r["obs"][k]).reshape(10, 10)
+    assert cells[:2, :2].all() and cells.sum() == 4  # the 2 x 2 cells with the unwrapping error
+    assert r["info"]["gacos"]["used"]
+    assert r["noise"]["gacos"] < 0.05 < r["noise"]["loop_closure"]
+    assert np.isnan(r["weights"][k]).sum() == 4 and abs(np.nanmedian(r["weights"]) - 1) < 1e-6
+
+
+def test_run_tag_paths(monkeypatch):
+    import pytest
+    from cryon.config import REPO, get_paths
+    monkeypatch.setenv("CRYON_RUN", "v2")
+    p = get_paths()
+    assert p.root == REPO / "runs" / "v2" and p.splits == REPO / "runs" / "v2" / "splits"
+    monkeypatch.setenv("CRYON_RUN", "../x")
+    with pytest.raises(SystemExit):
+        get_paths()
+    monkeypatch.delenv("CRYON_RUN")
+    assert get_paths().root == REPO
+
+
+def test_report_metrics_perfect_and_persistence():
+    from cryon.report import metrics
+    rng = np.random.default_rng(4)
+    y = rng.normal(0, 8, (500, 5))
+    m = np.ones_like(y, bool)
+    r = metrics(y.copy(), y, m)
+    assert r["mae"][0] == 0 and r["r2"][0] == 1 and r["within_5mm_main"] == 1 and r["direction_acc"][0] == 1
+    z = metrics(np.zeros_like(y), y, m)
+    assert z["direction_acc"][0] == 0 and abs(z["r2"][0]) < 0.05

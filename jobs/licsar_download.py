@@ -2,6 +2,7 @@
 
     python3 jobs/licsar_download.py 174A_05018_131313 --out /data/teams/team20/licsar
     python3 jobs/licsar_download.py 174A_05018_131313 --out /data/teams/team20/licsar --ceda
+    python3 jobs/licsar_download.py 174A_05018_131313 --out /data/teams/team20/licsar --gacos
     python3 jobs/licsar_download.py --speedtest
 
 The first command gets the pairs hosted on JASMIN. Older pairs are archived at CEDA;
@@ -104,6 +105,47 @@ def ifg_job(frame_url, geoc, pair, ceda):
     return pair, got
 
 
+def gacos_job(frame_url, gdir, date):
+    """GACOS slant delay for one epoch (epochs/<date>/<date>.sltd.geo.tif), following the listing's link."""
+    name = f"{date}.sltd.geo.tif"
+    try:
+        html = fetch(f"{frame_url}/epochs/{date}").decode(errors="replace")  # no trailing slash: that page is empty
+    except urllib.error.HTTPError:
+        return date, "no epoch folder"
+    except Exception:
+        return date, "listing failed"
+    m = re.search(r"""href=['"]([^'"]*%s)['"]""" % re.escape(name), html)
+    if not m:
+        return date, "no GACOS"
+    url = m.group(1) if m.group(1).startswith("http") else f"{frame_url}/epochs/{date}/{name}"
+    n = download(url, os.path.join(gdir, name), tries=2 if "ceda.ac.uk" in url else 5)
+    return date, n if n >= 0 else ("missing" if n == -1 else "failed")
+
+
+def get_gacos(frame_url, root, start, end, workers):
+    gdir = os.path.join(root, "GACOS")
+    os.makedirs(gdir, exist_ok=True)
+    html = fetch(f"{frame_url}/epochs/").decode(errors="replace")
+    dates = sorted({d for d in re.findall(r"""href=['"](\d{8})/?['"]""", html) if start <= d <= end})
+    print(f"GACOS: {len(dates)} epochs {start}-{end} -> {gdir}", flush=True)
+    t0, total, bad = time.time(), 0, []
+    with cf.ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(gacos_job, frame_url, gdir, d) for d in dates]
+        for i, fut in enumerate(cf.as_completed(futs), 1):
+            d, res = fut.result()
+            if isinstance(res, str):
+                bad.append((d, res))
+            else:
+                total += res
+            if i % 25 == 0 or i == len(dates):
+                print(f"{i}/{len(dates)} checked, {total / 1e9:.2f} GB new, {len(bad)} without GACOS, "
+                      f"{(time.time() - t0) / 60:.0f} min", flush=True)
+    with open(os.path.join(root, "download_problems_gacos.txt"), "w") as fh:
+        fh.writelines(f"{d}\t{r}\n" for d, r in bad)
+    print(f"finished (gacos): {len(dates) - len(bad)}/{len(dates)} epochs; "
+          f"the rest are listed in download_problems_gacos.txt (those interferograms stay uncorrected)", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("frame", nargs="?")
@@ -114,8 +156,12 @@ def main():
                     help="parallel pairs; JASMIN limits each connection to ~0.1-0.3 MB/s")
     ap.add_argument("--ceda", action="store_true",
                     help="download only the pairs archived at CEDA (skipped by default)")
+    ap.add_argument("--gacos", action="store_true",
+                    help="download only the per-epoch GACOS troposphere files into <out>/<frame>/GACOS/")
     ap.add_argument("--speedtest", action="store_true")
     a = ap.parse_args()
+    if a.workers > 64:
+        ap.error("at most 64 connections to JASMIN")
 
     if a.speedtest:
         url = (BASE + ".public/174/174A_05018_131313/interferograms/20191226_20200212/"
@@ -128,6 +174,9 @@ def main():
         ap.error("frame is required")
 
     frame_url = f"{BASE}/{int(a.frame[:3])}/{a.frame}"
+    if a.gacos:
+        get_gacos(frame_url, os.path.join(a.out, a.frame), a.start, a.end, a.workers)
+        return
     geoc = os.path.join(a.out, a.frame, "GEOC")
     os.makedirs(geoc, exist_ok=True)
 

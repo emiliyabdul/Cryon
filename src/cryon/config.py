@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -62,9 +63,22 @@ class Paths:
         return self
 
 
+def run_tag() -> str:
+    """Name of a separate real-data run from CRYON_RUN (e.g. v2), or '' for the main run in the repo root."""
+    tag = os.environ.get("CRYON_RUN", "").strip()
+    if tag and not tag.replace("_", "").replace("-", "").isalnum():
+        raise SystemExit(f"CRYON_RUN={tag!r}: use letters, digits, - or _")
+    return tag
+
+
 def get_paths(synthetic: bool = False) -> Paths:
+    """Main run: repo root (v1). CRYON_RUN=<tag>: runs/<tag>/ with its own data, splits, checkpoints, results."""
     if synthetic:
         root = REPO / "work" / "synthetic"
+        return Paths(root, root / "splits")
+    tag = run_tag()
+    if tag:
+        root = REPO / "runs" / tag
         return Paths(root, root / "splits")
     return Paths(REPO, CONFIGS / "splits")
 

@@ -63,14 +63,22 @@ def _guard(split: str, final: bool) -> None:
         raise SystemExit("test split is scored once with locked settings: pass --final")
 
 
-def evaluate_run(exp: str, model: str, seed: int, split: str, paths: Paths, device="cpu", final=False,
-                 overrides: dict | None = None) -> dict:
-    _guard(split, final)
+def run_predictions(exp: str, model: str, seed: int, split: str, paths: Paths, device="cpu",
+                    overrides: dict | None = None) -> tuple[np.ndarray, dict, dict]:
+    """(pred mm, windows, cfg) of one run on its test area. E3 scores the E1 checkpoint unchanged."""
     cfg = run_cfg(exp, model, seed, overrides)
-    src_exp = cfg["exp"]["init_from"] if cfg["exp"].get("train") is False else exp  # E3 scores E1 unchanged
+    src_exp = cfg["exp"]["init_from"] if cfg["exp"].get("train") is False else exp
     net, ck = load_checkpoint(paths.checkpoints / run_name(src_exp, model, seed) / "best.pt", device)
     d = W.rescale(W.load_windows(paths.processed, cfg["exp"]["test_area"], split), ck["scale"])
     pred = predict_mm(net, W.model_input(d, ck["cfg"]["model"]), ck["scale"], device)
+    return pred, d, {**cfg, "_scale": ck["scale"]}
+
+
+def evaluate_run(exp: str, model: str, seed: int, split: str, paths: Paths, device="cpu", final=False,
+                 overrides: dict | None = None) -> dict:
+    _guard(split, final)
+    pred, d, cfg = run_predictions(exp, model, seed, split, paths, device, overrides)
+    ck = {"scale": cfg.pop("_scale")}
     stats = block_stats(pred, d)
     res = {"run": cfg["name"], "exp": exp, "model": model, "seed": seed, "split": split,
            "test_area": cfg["exp"]["test_area"], "n_windows": len(d["X"]), "scale": ck["scale"],

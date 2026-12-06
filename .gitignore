@@ -2,6 +2,8 @@
 data/*
 !data/.gitkeep
 checkpoints/
+# separate runs (CRYON_RUN=<tag>): keep only results/ and splits/ in git
+runs/*/data/
 logs/*
 !logs/.gitkeep
 *.pt

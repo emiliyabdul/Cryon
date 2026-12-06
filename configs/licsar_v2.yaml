@@ -1,0 +1,25 @@
+# v2: same frame, dates and grid as configs/licsar.yaml (v1), with more noise reduction.
+# Run with CRYON_RUN=v2 so outputs go to runs/v2/ and v1 stays untouched:
+#   CRYON_RUN=v2 python -m cryon.licsar --config configs/licsar_v2.yaml
+frame: 174A_05018_131313
+frame_dir: data/raw/licsar/174A_05018_131313   # holds GEOC/ (and GACOS/) from jobs/licsar_download.py
+start: "20170101"
+end: "20221231"
+
+multilook: 5
+min_coherence: 0.3
+min_valid_frac: 0.5
+min_ifg_frac: 0.5
+min_land_frac: 0.5
+remove_ramp: true
+tropo_height: true      # after GACOS this removes what GACOS left of the height-correlated delay
+wavelength_m: 0.05546576
+nsbas_gamma: 1.0e-4
+chunk: 2000
+
+# new in v2
+loop_closure: true      # drop unwrapping errors found by triplet loop closure
+loop_ifg_rad: 1.5       # drop an interferogram if all its loops have closure RMS above this (LiCSBAS default)
+loop_cell_rad: 3.1416   # mask a cell of an interferogram if all its loops are off by more than half a cycle there
+gacos: auto             # GACOS troposphere per epoch (GACOS/<date>.sltd.geo.tif); auto = use only if it lowers the noise
+weighted_inversion: true  # weight each observation by its coherence (inverse phase variance)

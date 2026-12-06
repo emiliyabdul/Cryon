@@ -75,6 +75,37 @@ convention). Time series method: per-area clip, coherence mask (cc >= 0.3), ~500
 per-interferogram median reference, small-baseline least squares with a weak linear-trend
 constraint across network gaps (`src/cryon/licsar.py`).
 
+v1 also removes a plane and a phase-vs-height term per interferogram (`remove_ramp`,
+`tropo_height`). The extra models (`*_res`: residual on the mean baseline, `*_sp`: plus
+the neighbour-annulus input) are trained with `MODELS="cnn_res lstm_res cnn_sp lstm_sp" bash jobs/run_all.sh`.
+
+### v2: more noise reduction, as a separate run
+
+v1 stays as scored. v2 adds steps to `configs/licsar_v2.yaml`: loop-closure checks for
+unwrapping errors, GACOS troposphere per epoch (kept only if it lowers the noise), and a
+coherence-weighted inversion. With `CRYON_RUN=v2`, every module reads and writes `runs/v2/`
+(data, splits, checkpoints, results). The frame download is shared.
+
+```bash
+python3 jobs/licsar_download.py 174A_05018_131313 --out data/raw/licsar --gacos --workers 32   # rerun until CEDA answers
+export CRYON_RUN=v2                                    # every new terminal, before each step below
+python -m cryon.licsar --config configs/licsar_v2.yaml # prints the noise after each step
+python -m cryon.audit && python -m cryon.pipeline --stage data && python -m cryon.audit --gate
+bash jobs/run_all.sh                                   # sbatch passes CRYON_RUN on; wait for the 4 jobs
+python -m cryon.evaluate --split val                   # baselines (the *_res models need them) + cnn/lstm
+MODELS="cnn_res lstm_res cnn_sp lstm_sp" bash jobs/run_all.sh   # wait again
+python -m cryon.evaluate --split val --models cnn lstm cnn_res lstm_res cnn_sp lstm_sp
+python -m cryon.evaluate --split test --final --models cnn lstm cnn_res lstm_res cnn_sp lstm_sp   # once
+```
+
+### Results report
+
+`python -m cryon.report` re-scores the locked checkpoints and baselines on the test split
+with more metrics: MAE, RMSE, median error, R², share within 5 and 10 mm, and direction
+accuracy. It writes figures and `summary.md` to `results/report/` of the run. Run it for
+v1 first (no `CRYON_RUN`), then `CRYON_RUN=v2 python -m cryon.report --compare .` (or
+`sbatch jobs/report.sh`).
+
 When FLATSIM arrives: write `cryon.io.load_flatsim`, save `data/raw/{A,B}.npz`, delete
 `data/raw/licsar_manifest.json`, and rerun from step 4.
 
