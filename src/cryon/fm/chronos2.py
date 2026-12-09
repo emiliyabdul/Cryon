@@ -242,8 +242,11 @@ def finetune(paths: Paths, exp: str, seed: int, lr: float, device: str, cov: str
                       output_dir=str(out / "trainer"), finetune_mode="lora" if lora else "full",
                       callbacks=[cb])
     trainable = cb.trainable_m if cb.trainable_m is not None else n_params(ft.model, trainable=True)
-    if cb.state_dict is not None and not lora:
-        ft.model.load_state_dict(cb.state_dict)
+    if cb.state_dict is not None:
+        ft.model.load_state_dict(cb.state_dict)  # for LoRA: the peft-wrapped model, same keys as in training
+    if lora and hasattr(ft.model, "merge_and_unload"):
+        # fit() returns the peft wrapper, which would save only the adapter: fold it into plain weights
+        ft.model = ft.model.merge_and_unload()
     save_pipeline(ft, out / "model")
     shutil.rmtree(out / "trainer", ignore_errors=True)
     best = min(log, key=lambda r: r["val_mae_main"]) if log else None
