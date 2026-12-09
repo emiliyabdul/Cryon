@@ -1,6 +1,7 @@
 #!/bin/bash
 # Foundation-model stages (plan docs/plans/foundation-models.md, sections 5-9 and 16). From the repo root,
 # in this order (CRYON_RUN=v2 first; omit CRYON_RUN for v1):
+#   CRYON_RUN=v2 sbatch --time=01:00:00 jobs/fm.sh smoke   # first: small run of every stage (fm_smoke folders)
 #   CRYON_RUN=v2 sbatch jobs/fm.sh zs      # Chronos-2 zero-shot: context 30/60/120 + covariate variants (val)
 #   CRYON_RUN=v2 sbatch jobs/fm.sh grid    # lr grid on both areas (E1/E2 seed 0, val), then freezes lr_A, lr_B, covariates
 #   CRYON_RUN=v2 sbatch jobs/fm.sh ft1     # fine-tune E1 + E2, seeds 0-2
@@ -27,11 +28,19 @@ CH=.venv-chronos/bin/python
 MO=.venv-moment/bin/python
 EXTRACTORS="moment256 moment30 chronos2emb30 chronos2emb120"
 
-STAGE=${1:?usage: sbatch jobs/fm.sh <zs|grid|ft1|ft2|ft3|score|embed|heads|eval|test>}
+STAGE=${1:?usage: sbatch jobs/fm.sh <smoke|zs|grid|ft1|ft2|ft3|score|embed|heads|eval|test>}
 nvidia-smi -L
 echo "run: ${CRYON_RUN:-v1 (repo root)}  stage: $STAGE"
 echo "$(date -Is) start"
 case "$STAGE" in
+  smoke) S="--limit 2000"
+         $CH -m cryon.fm.chronos2 zeroshot --split val --context 30 60 --cov none neigh neighfill $S
+         $CH -m cryon.fm.chronos2 grid --lr 1e-5 $S --max-steps 40 --eval-every 20
+         $CH -m cryon.fm.chronos2 finetune --exp E1 --seed 0 --lr 1e-5 --cov neighfill $S --max-steps 40 --eval-every 20
+         $CH -m cryon.fm.chronos2 embed --context 30 $S
+         $MO -m cryon.fm.moment embed --context 256 $S
+         $CH -m cryon.fm.heads --extractor moment256 chronos2emb30 --split val $S
+         ls -R runs/${CRYON_RUN:-.}/checkpoints/fm_smoke 2>/dev/null | head -30 || true ;;
   zs)    $CH -m cryon.fm.chronos2 zeroshot --split val --context 30 60 120 --cov none neigh neighfill ;;
   grid)  for lr in 1e-5 5e-5; do $CH -m cryon.fm.chronos2 grid --lr $lr; done
          $CH -m cryon.fm.chronos2 select ;;

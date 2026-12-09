@@ -5,6 +5,7 @@ chronos-forecasting 3.0.0 (API checked on the server 2026-12-09).
     python -m cryon.fm.chronos2 grid --lr 1e-5            # E1 seed 0 (A) and E2 seed 0 (B) at one lr
     python -m cryon.fm.chronos2 select                    # freeze lr_A, lr_B and the covariate variant
     python -m cryon.fm.chronos2 finetune-all --only E1 E2 # also E4 E5 COV LORA
+    python -m cryon.fm.chronos2 finetune --exp E1 --seed 0 --lr 1e-5 --cov neighfill   # one run
     python -m cryon.fm.chronos2 score --split val
     python -m cryon.fm.chronos2 embed --context 30 120    # encoder embeddings for the heads (fm.heads)
     python -m cryon.fm.chronos2 zeroshot --split test --final ...   # once, at the end
@@ -25,6 +26,7 @@ import copy
 import json
 import shutil
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -176,14 +178,19 @@ def _make_callback(pipe, d_eval: dict, cov: str, every: int, patience: int, log:
     return BestOnVal()
 
 
+@lru_cache(maxsize=2)
+def _neighbours(paths: Paths, area: str) -> np.ndarray:
+    w = data_cfg()["windows"]
+    return neighbour_series(C.cube(paths, area), w["neigh_inner_km"], w["neigh_outer_km"])
+
+
 def _series(paths: Paths, area: str, d: dict, cov: str) -> list:
     """Fine-tuning series: 45-step target (+ 45-step past covariates)."""
     cube = C.cube(paths, area)
     target = np.concatenate([context_mm(d), future_paths(cube, d)], axis=1)
     if cov == "none":
         return list(target)
-    w = data_cfg()["windows"]
-    fut = future_covariates(cube, neighbour_series(cube, w["neigh_inner_km"], w["neigh_outer_km"]), d)
+    fut = future_covariates(cube, _neighbours(paths, area), d)
     full = {k: np.concatenate([v, fut[k]], axis=1) for k, v in covariates(d, cov).items()}
     return [{"target": target[i], "past_covariates": {k: v[i] for k, v in full.items()}} for i in range(len(target))]
 
@@ -370,12 +377,14 @@ def embed(paths: Paths, contexts: list[int], device: str, limit: int | None = No
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["zeroshot", "grid", "select", "finetune-all", "score", "embed"])
+    ap.add_argument("command", choices=["zeroshot", "grid", "select", "finetune", "finetune-all", "score", "embed"])
     ap.add_argument("--split", choices=["val", "test"], default="val")
     ap.add_argument("--final", action="store_true")
     ap.add_argument("--context", type=int, nargs="+", default=[30])
     ap.add_argument("--cov", nargs="+", default=["none"], choices=COVS)
     ap.add_argument("--lr", type=float)
+    ap.add_argument("--exp", default="E1", help="finetune: one run (smoke tests, reruns)")
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--only", nargs="+", help="finetune-all: groups to run (E1 E2 E4 E5 COV LORA)")
     ap.add_argument("--limit", type=int, help="smoke runs: at most this many windows per file")
     ap.add_argument("--max-steps", type=int, help="smoke runs: fine-tuning steps")
@@ -397,6 +406,11 @@ def main() -> None:
         grid(paths, a.lr, a.device, a.limit)
     elif a.command == "select":
         select_cfg(paths)
+    elif a.command == "finetune":
+        if a.lr is None:
+            raise SystemExit("finetune needs --lr")
+        cov = a.cov[0] if a.cov else "none"
+        finetune(paths, a.exp.upper(), a.seed, a.lr, a.device, cov=cov, limit=a.limit)
     elif a.command == "finetune-all":
         finetune_all(paths, a.device, a.limit, a.only)
     elif a.command == "score":

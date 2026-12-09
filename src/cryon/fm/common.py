@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import time
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -40,9 +41,15 @@ def guard(split: str, final: bool) -> None:
         raise SystemExit("test split is scored once with frozen settings: pass --final")
 
 
+@lru_cache(maxsize=8)
+def _load_file(paths: Paths, area: str, split: str) -> dict:
+    """Window file, read once per process (a job runs many models on the same files). Never mutated."""
+    return W.load_windows(paths.processed, area, split)
+
+
 def load(paths: Paths, area: str, split: str, limit: int | None = None) -> dict:
     """Window file of one area and split; `limit` keeps a seeded random subset (smoke runs)."""
-    d = W.load_windows(paths.processed, area, split)
+    d = dict(_load_file(paths, area, split))
     if limit and limit < len(d["X"]):
         keep = np.zeros(len(d["X"]), bool)
         keep[np.random.default_rng(0).choice(len(keep), limit, replace=False)] = True
@@ -58,7 +65,9 @@ def subsample(d: dict, n: int, seed: int) -> dict:
     return select(d, keep)
 
 
+@lru_cache(maxsize=2)
 def cube(paths: Paths, area: str) -> Cube:
+    """Preprocessed cube, read once per process (decompressing it takes minutes). Never mutated."""
     return Cube.load(paths.processed / f"cube_{area}.npz")
 
 
