@@ -25,7 +25,7 @@ from . import common as C
 from .data import context_mm
 
 N_TRAIN = 200_000
-ALPHAS = (0.1, 1.0, 10.0)
+ALPHAS = (0.1, 1.0, 10.0, 100.0, 1000.0)  # embeddings are highly collinear: strong penalties too
 SEEDS = (0, 1, 2)
 HEAD = {"hidden": 256, "dropout": 0.1, "lr": 1e-3, "batch": 1024, "max_epochs": 50, "patience": 5, "delta": 1.0}
 EXTRACTORS = ("moment256", "moment30", "chronos2emb30", "chronos2emb120")
