@@ -15,3 +15,4 @@ finetune_frac: 0.10    # E4/E5: same 10 % of B pixels as the original study (see
 finetune_seed: 42
 fit_time_frac: 0.85    # E4/E5: fit on the first 85 % of the training period, choose on the last 15 %
 lora: true             # one LoRA run (E1, seed 0) at the chosen lr as an ablation
+lora_extra_lr: [1.0e-4]  # LoRA updates far fewer weights and usually needs a larger lr: one more run at 1e-4

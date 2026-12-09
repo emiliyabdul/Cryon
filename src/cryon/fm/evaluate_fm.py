@@ -34,6 +34,7 @@ LABEL = {"baseline": "best baseline", "lstm": "LSTM (original)", "chronos2_zs": 
          "chronos2_zs_neighfill": "Chronos-2 zero-shot + neighbours + flag",
          "chronos2_ft": "Chronos-2 fine-tuned", "chronos2_ft_neigh": "Chronos-2 fine-tuned + neighbours",
          "chronos2_ft_neighfill": "Chronos-2 fine-tuned + neighbours + flag", "chronos2_lora": "Chronos-2 LoRA",
+         "chronos2_lora_lr0.0001": "Chronos-2 LoRA, lr 1e-4",
          "moment256_mlp": "MOMENT 256 steps + MLP", "moment256_ridge": "MOMENT 256 steps + ridge",
          "moment30_mlp": "MOMENT 30 steps + MLP", "moment30_ridge": "MOMENT 30 steps + ridge",
          "chronos2emb30_mlp": "Chronos-2 embeddings + MLP", "chronos2emb30_ridge": "Chronos-2 embeddings + ridge",

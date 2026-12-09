@@ -150,7 +150,14 @@ def _make_callback(pipe, d_eval: dict, cov: str, every: int, patience: int, log:
     ctx, covs = context_mm(d_eval), covariates(d_eval, cov)
 
     class BestOnVal(Base):
-        best, bad, state_dict = np.inf, 0, None
+        best, bad, state_dict, trainable_m = np.inf, 0, None, None
+
+        def on_train_begin(self, args, state, control, model=None, **kw):
+            # counted on the model the trainer optimises: after fit() a LoRA model is merged back
+            # into the base weights, so counting there reports every parameter as trainable
+            if model is not None:
+                self.trainable_m = n_params(model, trainable=True)
+            return control
 
         def on_step_end(self, args, state, control, model=None, **kw):
             if state.global_step % every:
@@ -228,7 +235,7 @@ def finetune(paths: Paths, exp: str, seed: int, lr: float, device: str, cov: str
                       learning_rate=lr, num_steps=cfg["max_steps"], batch_size=cfg["batch_size"],
                       output_dir=str(out / "trainer"), finetune_mode="lora" if lora else "full",
                       callbacks=[cb])
-    trainable = n_params(ft.model, trainable=True)
+    trainable = cb.trainable_m if cb.trainable_m is not None else n_params(ft.model, trainable=True)
     if cb.state_dict is not None and not lora:
         ft.model.load_state_dict(cb.state_dict)
     save_pipeline(ft, out / "model")
@@ -239,6 +246,11 @@ def finetune(paths: Paths, exp: str, seed: int, lr: float, device: str, cov: str
         "n_eval": len(d_eval["X"]), "best": best, "curve": log, "cost": store,
         "params_m": n_params(ft.model), "trainable_params_m": trainable}, indent=1))
     return out
+
+
+def lora_model(lr: float, cfg: dict) -> str:
+    """`chronos2_lora` at the frozen lr_A (same lr as full fine-tuning); other LoRA lrs carry their lr."""
+    return "chronos2_lora" if lr == float(cfg["lr_A"]) else f"chronos2_lora_lr{lr:g}"
 
 
 def grid_model(lr: float) -> str:
@@ -300,7 +312,8 @@ def plan_runs(paths: Paths, cfg: dict) -> list[dict]:
                  {"group": "COV", "exp": "E1", "seed": s, "lr": lr_a, "cov": cov},
                  {"group": "COV", "exp": "E2", "seed": s, "lr": lr_b, "cov": cov}]
     if cfg.get("lora"):
-        runs.append({"group": "LORA", "exp": "E1", "seed": 0, "lr": lr_a, "lora": True})
+        for lr in [lr_a] + [float(x) for x in cfg.get("lora_extra_lr", []) if float(x) != lr_a]:
+            runs.append({"group": "LORA", "exp": "E1", "seed": 0, "lr": lr, "lora": True})
     return runs
 
 
@@ -330,7 +343,7 @@ def score_all(paths: Paths, split: str, device: str, limit: int | None = None) -
                  "trainable_params_m": log["trainable_params_m"], "train_cost": log["cost"],
                  "best_step": (log["best"] or {}).get("step")}
         pipe = load_pipeline(out / "model", device)
-        name = "chronos2_lora" if lora else f"chronos2_ft{cov_tag(cov)}"
+        name = lora_model(r["lr"], cfg) if lora else f"chronos2_ft{cov_tag(cov)}"
         for e in (("E1", "E3") if r["exp"] == "E1" and not lora else (r["exp"],)):
             d = windows[TEST_AREA[e]]
             score(paths, e, name, r["seed"], split, pipe, d, covs=covariates(d, cov), extra=extra)

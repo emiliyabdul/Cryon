@@ -166,9 +166,13 @@ def test_select_freezes_lr_per_area_and_covariates(paths, monkeypatch, tmp_path)
 
 
 def test_plan_runs_cover_everything(paths):
-    cfg = {"lr_A": 1e-5, "lr_B": 5e-5, "cov_ft": "neigh", "seeds": [0, 1, 2], "lora": True}
+    cfg = {"lr_A": 1e-5, "lr_B": 5e-5, "cov_ft": "neigh", "seeds": [0, 1, 2], "lora": True,
+           "lora_extra_lr": [1e-4]}
     runs = CH.plan_runs(paths, cfg)
-    assert len(runs) == 6 * 3 + 1
+    assert len(runs) == 6 * 3 + 2
+    lora = [r for r in runs if r.get("lora")]
+    assert [r["lr"] for r in lora] == [1e-5, 1e-4]
+    assert [CH.lora_model(r["lr"], cfg) for r in lora] == ["chronos2_lora", "chronos2_lora_lr0.0001"]
     e4 = [r for r in runs if r["exp"] == "E4"]
     assert all("E1_lr1e-05" in str(r["init"]) and r["lr"] == 5e-5 for r in e4)
     assert sum(r.get("cov") == "neigh" for r in runs) == 6
