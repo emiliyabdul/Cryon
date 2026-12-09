@@ -213,6 +213,12 @@ def finetune(paths: Paths, exp: str, seed: int, lr: float, device: str, cov: str
     init = init or cfg.get("model_id", MODEL_ID)
     if exp == "E4" and not Path(init).exists():
         raise SystemExit(f"E4 starts from the E1 model of seed {seed}: {init} is missing, fine-tune E1 first")
+    if lora:
+        try:
+            import peft  # noqa: F401
+        except ImportError:
+            # chronos falls back to full fine-tuning without peft, with only a warning
+            raise SystemExit("LoRA needs peft: .venv-chronos/bin/python -m pip install peft") from None
     area = TRAIN_AREA[exp]
     d = C.load(paths, area, "train", limit)
     if exp in ("E4", "E5"):
