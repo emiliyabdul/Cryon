@@ -137,3 +137,22 @@ FastAPI serves `/api/*` and the built React app. Data files are read, no model r
 Deploy: Render builds `render.yaml` from git. `app/backend/data/` is git-ignored, so commit
 the exported files for the deploy (check the FLATSIM CC BY-NC 4.0 terms before publishing real
 data) or mount them as a disk.
+
+## Pretrained foundation models (Chronos-2, MOMENT)
+
+Plan: `docs/plans/foundation-models.md` (sections 15-16). Separate venvs on the server (`.venv-chronos`,
+`.venv-moment`, pins in `requirements-fm-*.txt`); results go to `results/metrics/fm/` (v2: `runs/v2/results/metrics/fm/`).
+Each stage is one 8-hour-or-less Slurm job; resubmit a stage unchanged if it hits the limit.
+
+```bash
+CRYON_RUN=v2 sbatch jobs/fm.sh zs      # Chronos-2 zero-shot: context 30/60/120 + neighbour/flag covariates
+CRYON_RUN=v2 sbatch jobs/fm.sh grid    # lr grid on both areas, freezes configs/fm/chronos2_ft_selected_v2.yaml
+CRYON_RUN=v2 sbatch jobs/fm.sh ft1     # fine-tune E1, E2 (3 seeds)
+CRYON_RUN=v2 sbatch jobs/fm.sh ft2     # fine-tune E4, E5 (3 seeds) + LoRA
+CRYON_RUN=v2 sbatch jobs/fm.sh ft3     # fine-tune with covariates, E1, E2 (3 seeds)
+CRYON_RUN=v2 sbatch jobs/fm.sh score   # validation scoring of the fine-tuned checkpoints
+CRYON_RUN=v2 sbatch jobs/fm.sh embed   # MOMENT + Chronos-2 embeddings
+CRYON_RUN=v2 sbatch jobs/fm.sh heads   # MLP + ridge heads on the embeddings
+CRYON_RUN=v2 sbatch jobs/fm.sh eval    # ensemble, table, claims preview, figures (validation)
+CRYON_RUN=v2 sbatch jobs/fm.sh test    # once, after the frozen config is committed
+```

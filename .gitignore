@@ -2,6 +2,9 @@
 data/*
 !data/.gitkeep
 checkpoints/
+# foundation-model experiments: venvs, model cache, embeddings
+.venv-*/
+.hf/
 # separate runs (CRYON_RUN=<tag>): keep only results/ and splits/ in git
 runs/*/data/
 logs/*
