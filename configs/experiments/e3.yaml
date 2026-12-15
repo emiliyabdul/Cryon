@@ -1,0 +1,6 @@
+id: E3
+question: What does transfer lose?
+train_area: A          # no training: evaluate the E1 model unchanged on B
+test_area: B
+init_from: E1
+train: false

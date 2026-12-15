@@ -1,0 +1,5 @@
+id: E2
+question: Can the model learn B?
+train_area: B
+test_area: B
+init_from: null

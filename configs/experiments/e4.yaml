@@ -1,0 +1,10 @@
+id: E4
+question: Does a little local data help?
+train_area: B
+test_area: B
+init_from: E1
+finetune:
+  frac: 0.10           # random 10 % of training pixels in every B training block (seed 42)
+  lr: 1.0e-4
+  max_epochs: 30
+  fit_time_frac: 0.85  # fit on first 85 % of the training period, stop early on last 15 %
