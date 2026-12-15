@@ -1,0 +1,53 @@
+# data and artefacts (never commit raw data, checkpoints, keys or VPN files)
+data/*
+!data/.gitkeep
+checkpoints/
+# foundation-model experiments: venvs, model cache, embeddings
+.venv-*/
+.hf/
+# separate runs (CRYON_RUN=<tag>): keep only results/ and splits/ in git
+runs/*/data/
+logs/*
+!logs/.gitkeep
+*.pt
+*.npz
+*.nc
+*.tif
+app/backend/data/*
+!app/backend/data/.gitkeep
+# the demo export is committed so Render can build the app from git (about 26 MB, derived LiCSAR products)
+!app/backend/data/meta.json
+!app/backend/data/*.parquet
+!app/backend/data/series_*.npz
+
+# secrets / environment
+team20/
+*.conf
+.env
+.env.*
+.mcp.json
+
+# tooling
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# frontend
+node_modules/
+app/frontend/dist/
+
+# local documents
+*.pdf
+
+# synthetic / scratch runs
+work/
+
+# design reference
+app/design/uploads/
