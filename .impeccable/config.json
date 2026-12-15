@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/275162-1796841332/content/design-directions.html"
+        ],
+        "createdAt": "2026-12-09T18:36:18.382Z",
+        "reason": "assistant decided: throwaway brainstorm mockup of slide thumbnails scaled down ~4x; real slides use >=24px"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/275162-1796841332/content/design-directions.html"
+        ],
+        "createdAt": "2026-12-09T18:36:18.393Z",
+        "reason": "assistant decided: throwaway brainstorm mockup of slide thumbnails scaled down ~4x; real slides use >=24px"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".superpowers/brainstorm/275162-1796841332/content/design-directions.html"
+        ],
+        "createdAt": "2026-12-09T18:36:18.402Z",
+        "reason": "assistant decided: throwaway brainstorm mockup of slide thumbnails scaled down ~4x; real slides use >=24px"
+      }
+    ]
+  }
+}

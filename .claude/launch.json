@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cryon-api",
+      "runtimeExecutable": "/home/kanan/PycharmProjects/Domain-Research/.venv/bin/uvicorn",
+      "runtimeArgs": ["app.backend.main:app", "--port", "8000"],
+      "port": 8000
+    },
+    {
+      "name": "deck-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "/tmp/claude-1000/-home-kanan-PycharmProjects-Domain-Research/ff71e230-8927-48c8-a3a3-5ba0a899f1bf/scratchpad/deckgen"],
+      "port": 8765
+    }
+  ]
+}
