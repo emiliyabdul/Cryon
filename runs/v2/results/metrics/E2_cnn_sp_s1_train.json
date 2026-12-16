@@ -1,0 +1,155 @@
+{
+ "run": "E2_cnn_sp_s1",
+ "seed": 1,
+ "scale": 4.947158336639404,
+ "n_train": 951675,
+ "n_val": 44307,
+ "best_val_mae_mm": 3.310140609741211,
+ "epochs": 9,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.364060878753662
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.22247019073834584,
+   "val_mae_mm": 3.312854766845703
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2193751313193807,
+   "val_mae_mm": 3.311491012573242
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.2183454971203778,
+   "val_mae_mm": 3.310917615890503
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.21752185822909526,
+   "val_mae_mm": 3.310140609741211
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.21678964237426882,
+   "val_mae_mm": 3.311941385269165
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.21614636099244272,
+   "val_mae_mm": 3.313138246536255
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.21552250562794062,
+   "val_mae_mm": 3.312326192855835
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.21494257919553555,
+   "val_mae_mm": 3.3127498626708984
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.2143919568934032,
+   "val_mae_mm": 3.318610668182373
+  }
+ ],
+ "seconds": 49.1,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "cnn",
+   "layers": 4,
+   "channels": 64,
+   "kernel": 3,
+   "dilations": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "dropout": 0.1,
+   "name": "cnn_sp",
+   "spatial": true,
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E2",
+   "question": "Can the model learn B?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null
+  },
+  "seed": 1,
+  "name": "E2_cnn_sp_s1"
+ }
+}

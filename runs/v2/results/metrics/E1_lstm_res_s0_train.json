@@ -1,0 +1,162 @@
+{
+ "run": "E1_lstm_res_s0",
+ "seed": 0,
+ "scale": 5.083469390869141,
+ "n_train": 446010,
+ "n_val": 28503,
+ "best_val_mae_mm": 3.5472776889801025,
+ "epochs": 12,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 3.5742077827453613
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.2340243788751069,
+   "val_mae_mm": 3.5606653690338135
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2294853879374743,
+   "val_mae_mm": 3.556342840194702
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.22878311066347554,
+   "val_mae_mm": 3.5511438846588135
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.22832147468927422,
+   "val_mae_mm": 3.54864501953125
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.2279807991522962,
+   "val_mae_mm": 3.549940347671509
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.22766069110501055,
+   "val_mae_mm": 3.550078868865967
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.22734176479020232,
+   "val_mae_mm": 3.5472776889801025
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.22704142452847229,
+   "val_mae_mm": 3.5502212047576904
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.22673361618442228,
+   "val_mae_mm": 3.5506091117858887
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.22646327786791906,
+   "val_mae_mm": 3.552467107772827
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.22614898427999147,
+   "val_mae_mm": 3.5533299446105957
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.22588699810753643,
+   "val_mae_mm": 3.550774097442627
+  }
+ ],
+ "seconds": 31.1,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_res",
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E1",
+   "question": "Can the model learn A?",
+   "train_area": "A",
+   "test_area": "A",
+   "init_from": null
+  },
+  "seed": 0,
+  "name": "E1_lstm_res_s0"
+ }
+}

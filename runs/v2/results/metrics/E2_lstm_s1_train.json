@@ -1,0 +1,149 @@
+{
+ "run": "E2_lstm_s1",
+ "seed": 1,
+ "scale": 4.947158336639404,
+ "n_train": 951675,
+ "n_val": 44307,
+ "best_val_mae_mm": 3.3151867389678955,
+ "epochs": 11,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.22566739095385657,
+   "val_mae_mm": 3.3275856971740723
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.22014290488058755,
+   "val_mae_mm": 3.320033073425293
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.21876887300232328,
+   "val_mae_mm": 3.319504499435425
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.21741854423226126,
+   "val_mae_mm": 3.3213677406311035
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.21638685648728856,
+   "val_mae_mm": 3.319537401199341
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.2155709550149566,
+   "val_mae_mm": 3.3151867389678955
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.21475775287268895,
+   "val_mae_mm": 3.320359468460083
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.2140156582941177,
+   "val_mae_mm": 3.329186201095581
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.21328491237020306,
+   "val_mae_mm": 3.3226876258850098
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.21258104733843064,
+   "val_mae_mm": 3.3403875827789307
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.21187100760952457,
+   "val_mae_mm": 3.339057445526123
+  }
+ ],
+ "seconds": 58.3,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1
+  },
+  "exp": {
+   "id": "E2",
+   "question": "Can the model learn B?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null
+  },
+  "seed": 1,
+  "name": "E2_lstm_s1"
+ }
+}
