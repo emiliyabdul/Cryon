@@ -1,0 +1,4 @@
+type: lstm
+layers: 2
+hidden: 64
+dropout: 0.1
