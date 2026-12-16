@@ -135,7 +135,7 @@ a { color: inherit; }
 .scene-tag { position: absolute; top: 20px; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 650; animation: fade-up .7s var(--out) 1.2s both; }
 .scene-tag.l { left: 20px; background: var(--ink); color: var(--ground); }
 .scene-tag.r { right: 20px; background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-.callout { position: absolute; display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border-radius: 16px; background: var(--panel); box-shadow: 0 16px 32px -12px rgba(22,26,51,.45); font-size: 13px; pointer-events: none; animation: card-in .7s var(--out) 1.9s both; }
+.callout { position: absolute; display: flex; white-space: nowrap; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border-radius: 16px; background: var(--panel); box-shadow: 0 16px 32px -12px rgba(22,26,51,.45); font-size: 13px; pointer-events: none; animation: card-in .7s var(--out) 1.9s both; }
 .callout .dot { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--away); }
 .callout .dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--away); animation: pulse 2.2s var(--out) 2.4s infinite; }
 .scene-legend { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; color: var(--ink-2); pointer-events: none; animation: fade-up .7s var(--out) 1.4s both; }
@@ -329,3 +329,81 @@ a { color: inherit; }
 .tbar svg { position: absolute; inset: 0; overflow: visible; }
 .tbar-head.snap { transition: transform .35s var(--out); }
 .tbar.idle svg { opacity: .8; }
+
+/* ---------- phones: one column, map first, details in a bottom sheet ---------- */
+.sheet-handle { display: none; }
+@media (max-width: 760px) {
+  .cr { min-width: 0; min-height: 0; font-size: 14px; }
+
+  /* intro: copy, then the radar scene */
+  .intro { display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden; }
+  .intro-copy { flex: none; padding: 18px 20px 8px; }
+  .intro h1 { margin: 36px 0 16px; font-size: clamp(38px, 11vw, 48px); }
+  .lede { font-size: 16.5px; }
+  .facts-list { margin-top: 20px; }
+  .facts-list p { grid-template-columns: 86px 1fr; gap: 12px; padding: 12px 0; font-size: 13.5px; }
+  .facts-list b { font-size: 22px; }
+  .intro-cta { margin-top: 22px; padding-top: 0; flex-wrap: wrap; }
+  .intro-cta .pill-btn { flex: 1 1 auto; }
+  .scene { flex: none; height: 64vh; min-height: 380px; margin: 16px 12px 20px; border-radius: 24px; }
+  .scene-legend { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .scene-legend > div:first-child { width: 100% !important; }
+  .scene-hint { bottom: 92px; }
+
+  /* how it works: stacked steps */
+  .how-bar { padding: 10px 14px; gap: 8px; }
+  .how-bar .pill-btn { height: 40px; padding: 0 14px; font-size: 13px; }
+  .how-hero { padding: 32px 20px 16px; }
+  .how-hero h2 { font-size: 40px; }
+  .how-hero p { font-size: 16.5px; }
+  .steps { padding: 8px 20px 40px; }
+  .spine, .step::before { display: none; }
+  .step { grid-template-columns: 1fr; gap: 22px; min-height: 0; padding: 28px 0; }
+  .step h3 { font-size: 28px; }
+  .vis { height: auto; min-height: 320px; padding: 20px 20px 48px; }
+  .vis .cap { left: 20px; right: 20px; bottom: 16px; }
+  .cmp .row { grid-template-columns: 96px 1fr 48px; gap: 10px; }
+  .how-foot { padding: 0 20px 32px; }
+  .how-foot .band { grid-template-columns: 1fr; padding: 28px 24px; }
+  .fine { flex-direction: column; gap: 10px; padding: 0 20px 32px; }
+
+  /* explorer */
+  .ex { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto 70px; }
+  .ex-top { grid-column: 1; flex-wrap: wrap; gap: 8px; padding: 10px 12px 8px; }
+  .ex-top .brand { font-size: 21px; margin-right: auto; }
+  .ex-top .spacer, .kbd, .text-btn .lbl { display: none; }
+  .segbox.area { order: 5; }
+  .segbox.area button { padding: 0 8px; font-size: 12.5px; }
+  .text-btn { padding: 0 10px; gap: 2px; }
+  .search { order: 10; flex: 1 1 100%; min-width: 0; height: 40px; }
+  .palette { position: fixed; left: 12px; right: 12px; top: 112px; width: auto; max-height: 62vh; }
+  .menu { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; }
+  .ex-map { grid-column: 1; grid-row: 2; margin: 0 8px; border-radius: 20px; }
+  .map-tools { right: 8px; top: 8px; }
+  .map-tools button { width: 38px; height: 38px; }
+  .layer-card { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 5px 5px 8px; }
+  .layer-seg button { font-size: 12px; }
+  .lg-title { margin-top: 8px; }
+  .attr { display: none; }
+  .draw-hint { top: auto; bottom: 150px; white-space: normal; height: auto; padding: 8px 6px 8px 14px; max-width: calc(100% - 24px); }
+  .ex-time { grid-column: 1; grid-row: 3; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin: 8px 8px 0; padding: 6px 12px 6px 8px; border-radius: 18px; }
+  .ex-time .when, .ex-time .speed { display: none; }
+  .play { width: 42px; height: 42px; }
+  .ex-foot { display: none; }
+
+  /* details: bottom sheet, tabs always visible, swipe-free tap to expand */
+  .ex-side { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; max-height: 80vh; margin: 0; gap: 10px;
+    padding: 0 10px calc(12px + env(safe-area-inset-bottom)); background: var(--ground); border-radius: 22px 22px 0 0;
+    box-shadow: 0 -1px 0 var(--line), 0 -22px 44px -22px rgba(22,26,51,0.5); overflow: hidden;
+    transform: translateY(calc(100% - 70px)); transition: transform .45s var(--out); }
+  .ex-side.open { transform: none; overflow-y: auto; }
+  .ex.enter .ex-side { animation: none; }
+  .sheet-handle { display: flex; flex: none; width: 100%; height: 20px; position: sticky; top: 0; z-index: 1; background: var(--ground); }
+  .sheet-handle i { width: 42px; height: 5px; border-radius: 3px; background: var(--line-2); }
+  .side-tabs { flex: none; }
+  .side-tabs button { font-size: 12.5px; gap: 4px; }
+  .px-panel { padding: 16px; }
+  .px-kpis { grid-template-columns: repeat(2, 1fr); }
+  .fc-table { font-size: 12px; }
+  .palette .pal-item, .menu .pal-item { min-height: 44px; }
+}
