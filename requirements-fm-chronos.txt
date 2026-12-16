@@ -1,0 +1,7 @@
+# Chronos-2 environment (.venv-chronos), installed on top of the shared venv (Python 3.12, torch for CUDA 12.8).
+# Versions as recorded in docs/plans/foundation-models.md (section 3) and the team's run notes.
+# peft is needed for LoRA (src/cryon/fm/chronos2.py stops without it); version read on the server (pip show peft).
+# Exact list from the server: .venv-chronos/bin/python -m pip freeze > requirements-fm-chronos.txt
+chronos-forecasting==3.0.0
+transformers==5.27.0
+peft==0.22.0
