@@ -1,0 +1,18 @@
+# Chronos-2 fine-tuning (plan docs/plans/foundation-models.md, section 6).
+# `python -m cryon.fm.chronos2 select` picks lr_A / lr_B from grid_lr on validation (E1 / E2, seed 0) and the
+# covariate variant for covariate fine-tuning (zero-shot validation), and writes
+# configs/fm/chronos2_ft_selected_<run>.yaml; every later run and the final test scoring read that file.
+model_id: amazon/chronos-2
+grid_lr: [1.0e-5, 5.0e-5]
+max_steps: 3000
+eval_every: 250        # score the validation subset every 250 steps, keep the best weights
+patience: 4            # stop after 4 evaluations without improvement
+batch_size: 256
+n_train: 200000        # training windows per run (seeded subsample)
+n_val_eval: 50000      # validation windows used for checkpoint choice during training
+seeds: [0, 1, 2]
+finetune_frac: 0.10    # E4/E5: same 10 % of B pixels as the original study (seed 42)
+finetune_seed: 42
+fit_time_frac: 0.85    # E4/E5: fit on the first 85 % of the training period, choose on the last 15 %
+lora: true             # one LoRA run (E1, seed 0) at the chosen lr as an ablation
+lora_extra_lr: [1.0e-4]  # LoRA updates far fewer weights and usually needs a larger lr: one more run at 1e-4

@@ -1,0 +1,17 @@
+# Frozen by `python -m cryon.fm.chronos2 select`. Commit before test scoring.
+lr_A: 1.0e-05
+lr_B: 1.0e-05
+cov_ft: neighfill
+chosen_on: 'validation: lr per area from the grid (seed 0), covariates from zero-shot
+  (A+B)'
+grid_val_mae_main:
+  E1:
+    1e-05: 3.550179352804206
+    5e-05: 3.5623863038348227
+  E2:
+    1e-05: 3.314415078826102
+    5e-05: 3.322910661217021
+zs_cov_val_mae_main_sum:
+  neigh: 7.112747151570691
+  neighfill: 7.052844470210587
+date: '2026-12-09'
