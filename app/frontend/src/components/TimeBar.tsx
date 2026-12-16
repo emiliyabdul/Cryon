@@ -11,7 +11,7 @@ interface Props {
   onFuture: (h: number) => void;
 }
 
-const PAST = 0.8; // share of the track for the six observed years; the rest holds the forecast stops
+const PAST = 0.8, PAST_NARROW = 0.6; // share of the track for the observed years (narrow: phones); the rest holds the forecast stops
 
 /** One track from the first pass to the last forecast: observed motion on the left, forecast stops on the right. */
 export function TimeBar({ dates, mean, horizons, sel, onPast, onFuture }: Props) {
@@ -22,7 +22,7 @@ export function TimeBar({ dates, mean, horizons, sel, onPast, onFuture }: Props)
     if (box.current) ro.observe(box.current);
     return () => ro.disconnect();
   }, []);
-  const N = dates.length, H = 58, top = 6, floor = 34, pw = W * PAST, gap = 18, fx0 = pw + gap, fw = W - fx0 - 8;
+  const N = dates.length, H = 58, top = 6, floor = 34, narrow = W < 520, pw = W * (narrow ? PAST_NARROW : PAST), gap = 18, fx0 = pw + gap, fw = W - fx0 - 8;
   const sm = (mean ?? new Array(N).fill(0)).map((_, i, a) => { let s = 0, n = 0; for (let k = -2; k <= 2; k++) { const v = a[i + k]; if (v !== undefined && Number.isFinite(v)) { s += v; n++; } } return n ? s / n : 0; });
   const last = sm[N - 1] ?? 0;
   const fut = horizons.map((h) => (h.mean === null ? last : last + h.mean));
@@ -73,14 +73,15 @@ export function TimeBar({ dates, mean, horizons, sel, onPast, onFuture }: Props)
         </g>
         <path d={futLine} fill="none" strokeWidth={1.8} strokeDasharray="4 4" style={{ stroke: "var(--away)" }} opacity={horizons.some((h) => h.mean !== null) ? 0.9 : 0} />
         <line x1={pw} x2={pw} y1={0} y2={floor + 6} strokeDasharray="2 3" style={{ stroke: "var(--ink-3)" }} />
-        {years.map((t) => <text key={t.y} x={t.x} y={H - 4} fontSize={10.5} style={{ fill: "var(--ink-3)" }}>{t.y}</text>)}
+        {years.filter((t) => !narrow || t.x < pw - 74).map((t) => <text key={t.y} x={t.x} y={H - 4} fontSize={10.5} style={{ fill: "var(--ink-3)" }}>{t.y}</text>)}
         <text x={pw} y={H - 4} fontSize={10.5} textAnchor="end" style={{ fill: "var(--ink-2)", fontWeight: 650 }}>last pass</text>
         {horizons.map((h, j) => {
           const on = sel.kind === "future" && sel.h === j;
           return (
             <g key={h.label}>
               <circle cx={FX(j)} cy={Y(fut[j])} r={on ? 0 : 4} strokeWidth={2} style={{ fill: "var(--panel)", stroke: "var(--away)" }} />
-              <text x={FX(j)} y={H - 4} fontSize={10.5} textAnchor="middle" style={{ fill: on ? "var(--away)" : "var(--ink-3)", fontWeight: on ? 750 : 500 }}>{h.label}</text>
+              {(!narrow || on || (sel.kind !== "future" && (j === 0 || j === horizons.length - 1))) &&
+                <text x={FX(j)} y={H - 4} fontSize={10.5} textAnchor={narrow && j === horizons.length - 1 && !on ? "end" : "middle"} style={{ fill: on ? "var(--away)" : "var(--ink-3)", fontWeight: on ? 750 : 500 }}>{h.label}</text>}
             </g>
           );
         })}

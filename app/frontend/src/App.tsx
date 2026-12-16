@@ -39,6 +39,17 @@ const niceRange = (vs: number[]) => {
   return [2, 3, 5, 8, 10, 15, 20, 30, 50].find((s) => s >= p) ?? 50;
 };
 
+/** True while the media query matches (phone layout). */
+function useMedia(query: string): boolean {
+  const [on, setOn] = useState(() => typeof matchMedia !== "undefined" && matchMedia(query).matches);
+  useEffect(() => {
+    const m = matchMedia(query), f = () => setOn(m.matches);
+    f(); m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, [query]);
+  return on;
+}
+
 export default function App() {
   const init = useMemo(parseHash, []);
   const [meta, setMeta] = useState<Meta | null>(null);
@@ -64,6 +75,8 @@ export default function App() {
   const [dataMenu, setDataMenu] = useState(false);
   const [pi, setPi] = useState(0);
   const [hover, setHover] = useState<{ id: number; x: number; y: number } | null>(null);
+  const mobile = useMedia("(max-width: 760px)");
+  const [sheet, setSheet] = useState(init.pixel !== undefined && init.pixel !== null);
   const [pixelsBy, setPixelsBy] = useState<Record<string, Pixels>>({});
   const [cumBy, setCumBy] = useState<Record<string, Cum>>({});
   const [fcBy, setFcBy] = useState<Record<string, ForecastMap>>({});
@@ -179,7 +192,7 @@ export default function App() {
     setPoly(meta?.places[a].poly ?? null);
   };
   const goPage = (p: Page) => { setPage(p); setPalette(false); setDrawPts(null); if (p !== "hotspots") setHsKey(null); };
-  const select = (id: number) => { setPage("pixel"); setHsKey(null); setSel(id); setPalette(false); };
+  const select = (id: number) => { setPage("pixel"); setHsKey(null); setSel(id); setPalette(false); setSheet(true); };
   const flyToPixel = (id: number) => { const i = idIndex.get(id); if (i !== undefined && px) map.current?.flyTo(px.lon[i], px.lat[i], 1.2); };
   const flown = useRef(false);
   useEffect(() => { if (!flown.current && init.pixel && px && idIndex.has(init.pixel)) { flown.current = true; setTimeout(() => flyToPixel(init.pixel!), 700); } });
@@ -341,15 +354,16 @@ export default function App() {
   })();
   const layerBtns: [Layer, string, string][] = [["velocity", "Velocity", "speed"], ["displacement", "Over time", "history"], ["forecast", "Forecast", "online_prediction"]];
   const layerIdx = layerBtns.findIndex((l) => l[0] === layer);
+  const segW = mobile ? 118 : 170, layW = mobile ? 98 : 104;
 
   return (
     <div className="cr ex enter" data-theme={theme}>
       <header className="ex-top">
         <Brand size={24} onClick={() => go("intro")} label="Cryon, back to start" />
         <div role="radiogroup" aria-label="Study area" className="seg segbox area">
-          <span className="seg-pill" aria-hidden style={{ left: 4 + areaKeys.indexOf(area) * 170, width: 170, background: "var(--away)" }} />
+          <span className="seg-pill" aria-hidden style={{ left: 4 + areaKeys.indexOf(area) * segW, width: segW, background: "var(--away)" }} />
           {areaKeys.map((k) => (
-            <button key={k} role="radio" aria-checked={area === k} className="btn" onClick={() => setArea(k)} style={{ width: 170 }}>{k} · {k === "A" ? "Ganja–Mingachevir" : meta.places[k].name}</button>
+            <button key={k} role="radio" aria-checked={area === k} className="btn" onClick={() => setArea(k)} style={{ width: segW }}>{k} · {k === "A" ? (mobile ? "Ganja" : "Ganja–Mingachevir") : meta.places[k].name}</button>
           ))}
         </div>
         <div className="search">
@@ -380,9 +394,9 @@ export default function App() {
           )}
         </div>
         <span className="spacer" />
-        <button className="btn text-btn" onClick={() => go("how")}><Icon n="school" s={18} />How it works</button>
+        <button className="btn text-btn" onClick={() => go("how")} aria-label="How it works"><Icon n="school" s={18} /><span className="lbl">How it works</span></button>
         <div className="menu-wrap">
-          <button className="btn text-btn" aria-expanded={dataMenu} onClick={() => setDataMenu(!dataMenu)}><Icon n="database" s={18} />Data<Icon n="expand_more" s={16} /></button>
+          <button className="btn text-btn" aria-expanded={dataMenu} onClick={() => setDataMenu(!dataMenu)} aria-label="Data"><Icon n="database" s={18} /><span className="lbl">Data</span><Icon n="expand_more" s={16} /></button>
           {dataMenu && (
             <div className="menu anim-pop" onMouseLeave={() => setDataMenu(false)}>
               <span className="pal-group">Download, Area {area}</span>
@@ -414,9 +428,9 @@ export default function App() {
         </div>
         <div className="layer-card">
           <div role="radiogroup" aria-label="Map shows" className="seg segbox layer-seg">
-            <span className="seg-pill" aria-hidden style={{ left: 4 + layerIdx * 104, width: 104, background: "var(--primary)" }} />
+            <span className="seg-pill" aria-hidden style={{ left: 4 + layerIdx * layW, width: layW, background: "var(--primary)" }} />
             {layerBtns.map(([k, label, icon]) => (
-              <button key={k} role="radio" aria-checked={layer === k} className="btn" style={{ width: 104 }} disabled={k === "forecast" && !fcm}
+              <button key={k} role="radio" aria-checked={layer === k} className="btn" style={{ width: layW }} disabled={k === "forecast" && !fcm}
                 onClick={() => { setPlaying(false); setLayer(k); }}><Icon n={icon} s={16} />{label}</button>
             ))}
           </div>
@@ -436,10 +450,11 @@ export default function App() {
         )}
       </section>
 
-      <aside className="ex-side" aria-label="Details">
+      <aside className={`ex-side${sheet ? " open" : ""}`} aria-label="Details">
+        <button className="btn sheet-handle" onClick={() => setSheet(!sheet)} aria-expanded={sheet} aria-label={sheet ? "Collapse details" : "Expand details"}><i /></button>
         <div role="tablist" className="side-tabs">
           {tabs.map(([k, label, badge]) => (
-            <button key={k} role="tab" aria-selected={page === k} className="btn" onClick={() => goPage(k)}>{label}{badge && <span className="badge">{badge}</span>}</button>
+            <button key={k} role="tab" aria-selected={page === k} className="btn" onClick={() => { goPage(k); setSheet(true); }}>{label}{badge && <span className="badge">{badge}</span>}</button>
           ))}
         </div>
         <div key={cardKey} className="anim-card side-body">{side}</div>
