@@ -139,3 +139,55 @@ Dev: `uvicorn app.backend.main:app --port 8000` and `cd app/frontend && npm inst
 FastAPI serves `/api/*` (docs at `/docs`) and the built React app. Data files are read; no model runs
 in the app. Render builds `render.yaml` from git. The demo export in `app/backend/data/`
 (`meta.json`, `*.parquet`, `series_*.npz`, about 26 MB, v2 data) is committed for the deploy.
+
+## Limitations of the test claims
+
+Found in review after the single test scoring. The locked results stay as scored; these notes say how
+far they carry.
+
+- **Few test dates.** The test period is about one year. Every horizon up to 15 steps must fall inside
+  it, which leaves 13 forecast origins. The locked intervals in `claims.json` resample test blocks only
+  (23-26 blocks), not dates. Errors on one date are shared across blocks (the atmosphere varies over
+  33-43 km, more than the 10 km blocks), so those intervals are too narrow.
+- **Baseline choice.** In v1, validation chose the mean of the last 12 values, but ridge was better on
+  test (5.97 vs 6.07 mm in A, 6.60 vs 6.77 mm in B). Against ridge, the v1 LSTM gain is about 2 %,
+  not 4 %. In every family the chosen setting was the largest one tried (mean 12, linear 30, ridge 10).
+  v2 uses ridge as its baseline; there the LSTM gain is +1.0 % (A) and +0.9 % (B), the main claim.
+
+`python -m cryon.robustness --final` (or `sbatch jobs/robustness.sh` for v1 and v2) checks both
+points post-hoc. It reloads the locked checkpoints and baselines, stops if it does not reproduce the
+locked test MAEs, then reports:
+
+- the skill with intervals that resample dates (moving blocks of 3 origins) as well as blocks;
+- the skill against every baseline family;
+- the skill against a wider baseline grid (means up to 30, ridge up to 10^4, exponential smoothing),
+  still chosen on validation.
+
+It writes `robustness.json` and `robustness.md` next to `claims.json`. Nothing is retrained.
+
+Results (job 191, 2026-12-16). The locked MAEs were reproduced, and the blocks-only intervals match
+`claims.json`. Skill is LSTM vs baseline, MAE h1-3, mean of 3 seeds. Intervals are 95 %; the second one
+resamples dates and blocks.
+
+| run, area | baseline | skill | CI blocks only | CI dates + blocks |
+|---|---|---|---|---|
+| v1 A | mean-12 (claimed) | +3.9 % | +0.6 to +6.8 % | -1.9 to +8.8 % |
+| v1 A | ridge-10 | +2.4 % | -1.7 to +8.2 % | -3.8 to +12.1 % |
+| v1 B | mean-12 (claimed) | +4.2 % | +2.4 to +6.7 % | +0.3 to +10.0 % |
+| v1 B | ridge-10 | +1.8 % | +0.6 to +3.0 % | -0.9 to +4.0 % |
+| v1 B | wide grid: mean-30 | -0.3 % | -1.7 to +1.5 % | -3.1 to +3.8 % |
+| v2 A | ridge-10 (claimed) | +1.0 % | +0.5 to +1.4 % | +0.1 to +1.8 % |
+| v2 A | wide grid: SES 0.1 | +1.0 % | +0.2 to +1.9 % | -0.4 to +4.1 % |
+| v2 B | ridge-10 (claimed) | +0.9 % | +0.1 to +1.8 % | -0.4 to +2.5 % |
+| v2 B | wide grid: SES 0.1 | +1.3 % | +0.1 to +2.2 % | -0.6 to +2.7 % |
+
+The wide grid is chosen on validation. In v1 A it keeps mean-12, so the claimed row applies there.
+
+Reading:
+- With dates resampled, the gain still excludes zero in two cases: v1 B against mean-12 and v2 A
+  against ridge. Every other comparison includes zero.
+- Against the best wide-grid baseline, the LSTM gain is never shown in any run or area.
+- The CNN shows no gain against the claimed baseline or the wide-grid baseline in any setting.
+
+What we can claim: the LSTM matches or slightly beats strong simple baselines (by at most a few
+per cent), and the gain is not robust. It is not a clear win.
