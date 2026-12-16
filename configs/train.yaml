@@ -1,0 +1,11 @@
+loss: huber
+huber_delta: 1.0
+optimizer: adamw
+lr: 1.0e-3
+weight_decay: 1.0e-4
+batch_size: 512
+bf16: true
+patience: 5          # epochs without better val MAE on main horizons
+max_epochs: 50
+seeds: [0, 1, 2]
+max_pixels_per_block: 500   # lower to 200 if a run takes > 4 h
