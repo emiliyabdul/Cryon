@@ -40,6 +40,14 @@ def mean_last(rel: np.ndarray, m: int) -> np.ndarray:
     return np.repeat(rel[:, -m:].mean(axis=1, keepdims=True), len(HORIZONS), axis=1)
 
 
+def ses(rel: np.ndarray, alpha: float) -> np.ndarray:
+    """Simple exponential smoothing over the input window; flat forecast of the last level."""
+    level = rel[:, 0].copy()
+    for t in range(1, rel.shape[1]):
+        level = alpha * rel[:, t] + (1 - alpha) * level
+    return np.repeat(level[:, None], len(HORIZONS), axis=1)
+
+
 def _seasonal_design(t: np.ndarray) -> np.ndarray:
     w = 2 * np.pi * STEP_DAYS / 365.25  # one cycle per year, per step
     return np.column_stack([np.ones_like(t), t, np.sin(w * t), np.cos(w * t), np.sin(2 * w * t), np.cos(2 * w * t)])
@@ -76,11 +84,13 @@ def masked_mae(pred: np.ndarray, y: np.ndarray, mask: np.ndarray, cols=slice(0, 
     return float(err[m].mean())
 
 
-def run_baselines(train: dict, val: dict, test: dict | None = None) -> dict:
+def run_baselines(train: dict, val: dict, test: dict | None = None, params: dict | None = None) -> dict:
     """Pick each family's setting on validation MAE (main horizons), then score all splits.
 
     Returns {family: {param, val_mae, preds: {split: (n,5)}}} plus the overall best family.
+    `params` replaces the locked grid `PARAMS` (post-hoc checks only; families as in PARAMS, plus "ses").
     """
+    params_by_fam = PARAMS if params is None else params
     scale = float(train["scale"])
     rels = {"train": _rel(train["X"], scale), "val": _rel(val["X"], scale)}
     splits = {"val": val}
@@ -88,9 +98,9 @@ def run_baselines(train: dict, val: dict, test: dict | None = None) -> dict:
         rels["test"] = _rel(test["X"], scale)
         splits["test"] = test
     out = {}
-    for fam, params in PARAMS.items():
+    for fam, grid in params_by_fam.items():
         best = None
-        for p in params:
+        for p in grid:
             if fam == "ridge":
                 model = RidgeBaseline(p).fit(rels["train"], train["y"], train["y_mask"])
                 predict = model.predict
@@ -100,6 +110,8 @@ def run_baselines(train: dict, val: dict, test: dict | None = None) -> dict:
                 predict = lambda r, p=p: linear(r, p)
             elif fam == "mean":
                 predict = lambda r, p=p: mean_last(r, p)
+            elif fam == "ses":
+                predict = lambda r, p=p: ses(r, p)
             else:
                 predict = trend_seasonal
             val_mae = masked_mae(predict(rels["val"]), val["y"], val["y_mask"])
@@ -110,5 +122,5 @@ def run_baselines(train: dict, val: dict, test: dict | None = None) -> dict:
             "val_mae": best["val_mae"],
             "preds": {s: best["predict"](rels[s]) for s in splits},
         }
-    out["_best"] = min(PARAMS, key=lambda f: out[f]["val_mae"])
+    out["_best"] = min(params_by_fam, key=lambda f: out[f]["val_mae"])
     return out
