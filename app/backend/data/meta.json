@@ -1,0 +1,86 @@
+{
+ "synthetic": false,
+ "data_notice": null,
+ "disclaimer": "Screening and prioritisation only; not a substitute for GNSS, field inspection, engineering assessment or official hazard monitoring. Cryon does not predict earthquakes, eruptions or infrastructure failure.",
+ "attribution": "Interferograms: COMET-LiCSAR (contains modified Copernicus Sentinel-1 data analysed by COMET); time series inverted by Cryon. Non-commercial research use.",
+ "source": "licsar",
+ "los_note": "Values are along the satellite line of sight (LOS), not vertical, in mm relative to the first date. Positive = towards the satellite (uplift or westward motion on this ascending, east-looking track). On each date the mean of the pixels within 10 km was subtracted to remove atmospheric delay, so values show motion relative to the surroundings; regional motion wider than about 10 km is not shown.",
+ "areas": {
+  "A": {
+   "name": "Ganja / Mingachevir / western Kura lowland",
+   "bbox": [
+    45.0,
+    40.3,
+    47.5,
+    41.2
+   ]
+  },
+  "B": {
+   "name": "Nakhchivan",
+   "bbox": [
+    44.8,
+    38.8,
+    46.2,
+    39.9
+   ]
+  }
+ },
+ "horizons": [
+  1,
+  2,
+  3,
+  8,
+  15
+ ],
+ "step_days": 12,
+ "window": 30,
+ "dates": {
+  "A": [
+   "2017-01-10",
+   "2022-12-22"
+  ],
+  "B": [
+   "2017-01-10",
+   "2022-12-22"
+  ]
+ },
+ "model": {
+  "type": "lstm",
+  "seed": 0,
+  "val_mae_mm": 3.522263288497925,
+  "trained_on": "A",
+  "scale_mm": 5.083469390869141,
+  "note": "Area B uses the model trained on A without fine-tuning."
+ },
+ "baseline": {
+  "A": {
+   "family": "ridge",
+   "param": 10.0
+  },
+  "B": {
+   "family": "ridge",
+   "param": 10.0
+  }
+ },
+ "band": {
+  "quantile": 0.9,
+  "mm_per_horizon": {
+   "A": [
+    7.948463439941406,
+    8.023099899291992,
+    8.217717170715332,
+    8.319862365722656,
+    5.899302959442139
+   ],
+   "B": [
+    7.568421363830566,
+    7.647635459899902,
+    7.543479919433594,
+    7.805338382720947,
+    4.342172622680664
+   ]
+  },
+  "source": "validation errors of this model, per area"
+ },
+ "backtest_label": "historical backtest"
+}

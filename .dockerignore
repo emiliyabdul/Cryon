@@ -1,0 +1,13 @@
+.git
+.idea
+.venv
+work
+checkpoints
+logs
+team20
+*.pdf
+data
+results
+app/frontend/node_modules
+app/frontend/dist
+**/__pycache__

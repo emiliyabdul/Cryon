@@ -28,6 +28,8 @@ team20/
 .mcp.json
 
 # tooling
+.claude/
+.impeccable/
 .idea/
 .vscode/
 __pycache__/
