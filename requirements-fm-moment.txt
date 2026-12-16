@@ -1,0 +1,5 @@
+# MOMENT environment (.venv-moment), installed on top of the shared venv (Python 3.12, torch for CUDA 12.8).
+# Versions as recorded in the team's run notes (docs/plans/foundation-models.md, section 3, describes the install).
+# Exact list from the server: .venv-moment/bin/python -m pip freeze > requirements-fm-moment.txt
+momentfm==0.1.4
+transformers==4.57.6
