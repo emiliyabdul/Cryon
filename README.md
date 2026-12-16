@@ -80,3 +80,62 @@ When FLATSIM arrives: write `cryon.io.load_flatsim`, save `data/raw/{A,B}.npz`, 
 | Split | `cryon.split` | `configs/splits/<area>.json` |
 
 Settings live in `configs/` (fixed decisions from the implementation plan).
+
+## CNN / LSTM training (E1-E5)
+
+Torch is installed separately: `pip install torch --index-url https://download.pytorch.org/whl/cpu`
+on a laptop, `.../whl/cu128` on the server.
+
+Synthetic run, no download needed (everything goes to `work/synthetic/`; scores there only test the plumbing):
+
+```bash
+python -m cryon.pipeline --synthetic               # data -> train E1-E5 -> val + test scores (~3 min on CPU)
+python -m cryon.predict --synthetic                # writes app/backend/data/
+```
+
+Real data, after the audit above:
+
+```bash
+python -m cryon.pipeline --stage data              # clean, split, windows
+python -m cryon.audit --gate                       # Gate 1
+
+# GPU (one fast slice per team, max 8 jobs submitted)
+sbatch jobs/debug.sh                               # overfit one batch, kill and resume (<30 min)
+bash jobs/run_all.sh                               # 4 chained jobs (E1 E2 E4 E5) = 24 runs; rerun to resume
+squeue --me
+
+python -m cryon.pipeline --stage eval              # validation scores, baselines
+python -m cryon.pipeline --stage eval --final      # test split, once, settings locked
+python -m cryon.predict                            # demo export to app/backend/data/
+```
+
+Models (`src/cryon/models.py`): causal dilated 1D CNN and LSTM; `*_res` predicts a residual on the
+mean baseline, `*_sp` adds the neighbour-annulus input. Train the extra models with
+`MODELS="cnn_res lstm_res cnn_sp lstm_sp" bash jobs/run_all.sh`. Training (`src/cryon/train.py`):
+masked Huber loss, AdamW, early stopping on validation. A job killed at the 8 h limit resumes from
+`checkpoints/<run>/last.pt` when the same command is submitted again. E3 (A model applied to B) needs
+no training. Run names are `<EXP>_<model>_s<seed>`, for example `E4_cnn_s1`.
+
+| Step | Module | Output |
+|---|---|---|
+| Windows | `cryon.windows` | `data/processed/<area>_<train/val/test>.npz` |
+| Baselines | `cryon.baselines` | `results/metrics/baselines_<area>.json` |
+| Train | `cryon.train` | `checkpoints/<run>/{best,last}.pt`, `<run>_train.json` |
+| Evaluate | `cryon.evaluate` | `<run>_<split>.json`, `results_<split>.json`, `claims.json` |
+| Export | `cryon.predict` | `app/backend/data/` |
+
+MOMENT frozen embeddings with ridge / MLP heads (`src/cryon/fm/moment.py`, `fm/heads.py`) run in
+their own venv: `python -m venv .venv-moment && .venv-moment/bin/pip install -r requirements-fm-moment.txt`.
+
+## Demo app
+
+Live: https://cryon-bcvk.onrender.com/
+
+```bash
+pip install -e ".[app]"
+docker compose -f app/docker-compose.yml up --build     # http://localhost:8000
+```
+Dev: `uvicorn app.backend.main:app --port 8000` and `cd app/frontend && npm install && npm run dev`.
+FastAPI serves `/api/*` (docs at `/docs`) and the built React app. Data files are read; no model runs
+in the app. Render builds `render.yaml` from git. The demo export in `app/backend/data/`
+(`meta.json`, `*.parquet`, `series_*.npz`, about 26 MB, v2 data) is committed for the deploy.
