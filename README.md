@@ -139,3 +139,28 @@ Dev: `uvicorn app.backend.main:app --port 8000` and `cd app/frontend && npm inst
 FastAPI serves `/api/*` (docs at `/docs`) and the built React app. Data files are read; no model runs
 in the app. Render builds `render.yaml` from git. The demo export in `app/backend/data/`
 (`meta.json`, `*.parquet`, `series_*.npz`, about 26 MB, v2 data) is committed for the deploy.
+
+## Limitations of the test claims
+
+Found in review after the single test scoring. The locked results stay as scored; these notes say how
+far they carry.
+
+- **Few test dates.** The test period is about one year. Every horizon up to 15 steps must fall inside
+  it, which leaves 13 forecast origins. The locked intervals in `claims.json` resample test blocks only
+  (23-26 blocks), not dates. Errors on one date are shared across blocks (the atmosphere varies over
+  33-43 km, more than the 10 km blocks), so those intervals are too narrow.
+- **Baseline choice.** In v1, validation chose the mean of the last 12 values, but ridge was better on
+  test (5.97 vs 6.07 mm in A, 6.60 vs 6.77 mm in B). Against ridge, the v1 LSTM gain is about 2 %,
+  not 4 %. In every family the chosen setting was the largest one tried (mean 12, linear 30, ridge 10).
+  v2 uses ridge as its baseline; there the LSTM gain is +1.0 % (A) and +0.9 % (B), the main claim.
+
+`python -m cryon.robustness --final` (or `sbatch jobs/robustness.sh` for v1 and v2) checks both
+points post-hoc. It reloads the locked checkpoints and baselines, stops if it does not reproduce the
+locked test MAEs, then reports:
+
+- the skill with intervals that resample dates (moving blocks of 3 origins) as well as blocks;
+- the skill against every baseline family;
+- the skill against a wider baseline grid (means up to 30, ridge up to 10^4, exponential smoothing),
+  still chosen on validation.
+
+It writes `robustness.json` and `robustness.md` next to `claims.json`. Nothing is retrained.
