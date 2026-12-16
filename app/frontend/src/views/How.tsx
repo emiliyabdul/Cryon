@@ -97,7 +97,8 @@ export function How({ theme, meta, d, onOpen, onBack, onTheme }: Props) {
         <article className={on(3)} data-i={3}>
           <div className="txt"><h3>Then it has to beat the simple answer.</h3>
             <p>Every forecast is scored against strong simple baselines on a test set that was locked before training and scored once. Lower error is better.</p>
-            <p>The LSTM wins in both areas and the 95 % interval stays above zero. On the cleaner v2 data the margin is smaller: +{V2.skillA.toFixed(1)} % and +{V2.skillB.toFixed(1)} %.</p></div>
+            <p>On the noisier v1 data the LSTM is ahead in both areas, by 0.2 to 0.3 mm. On the cleaner v2 data the margin shrinks to +{V2.skillA.toFixed(1)} % and +{V2.skillB.toFixed(1)} %.</p>
+            <p>An honest caveat: the test year has only 13 forecast dates. Resampling them too, the gain stays above zero in {RESULTS.robust.holds} of {RESULTS.robust.cases} cases. The model matches or slightly beats simple rules; noise, not model size, sets the limit.</p></div>
           <div className="vis"><div className="cmp">
             <h4>Area A · Ganja–Mingachevir · error over 12–36 days, mm</h4>
             <div className="row"><span>LSTM</span><div className="bar m" style={{ width: `${(A.lstm / 7) * 100}%` }} /><b>{A.lstm}</b></div>

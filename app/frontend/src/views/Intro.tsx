@@ -58,7 +58,7 @@ export function Intro({ theme, px, top, passes, areaName, onOpen, onHow, onTheme
 
   const move = (e: React.PointerEvent) => { const r = scene.current!.getBoundingClientRect(); setSwipe(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); };
   const nPx = px ? px.id.length.toLocaleString("en-US") : "…";
-  const A = RESULTS.areaA, T = RESULTS.transfer;
+  const T = RESULTS.transfer;
 
   return (
     <main className="intro" style={{ position: "absolute", inset: 0 }}>
@@ -71,7 +71,7 @@ export function Intro({ theme, px, top, passes, areaName, onOpen, onHow, onTheme
         <p className="lede">Cryon reads six years of Sentinel‑1 radar over western Azerbaijan, finds the land that is sinking or rising, and forecasts the next 12 to 180 days, next to an honest baseline.</p>
         <div className="facts-list">
           <p><b>{nPx}</b><span>radar pixels over {areaName}, {passes} passes, one every 12 days.</span></p>
-          <p><b>+{A.skill.toFixed(1)} %</b><span>lower error than the best simple forecast on the locked test set (95 % CI +{A.ciLo} to +{A.ciHi}).</span></p>
+          <p><b>≈ {RESULTS.v2.skillA.toFixed(0)} %</b><span>lower error than the best simple forecast on the cleaned data. Small, and not robust: with test dates resampled it holds in {RESULTS.robust.holds} of {RESULTS.robust.cases} cases.</span></p>
           <p><b>{T.ratio.toFixed(3)}</b><span>error ratio when the Ganja‑trained model is moved to Nakhchivan, under the 1.10 limit: it transfers.</span></p>
         </div>
         <div className="intro-cta">
@@ -87,7 +87,7 @@ export function Intro({ theme, px, top, passes, areaName, onOpen, onHow, onTheme
         <span className="scene-tag l">Signal quality</span><span className="scene-tag r">Ground velocity</span>
         <div className="seam" style={{ left: `${swipe * 100}%` }}><i><Icon n="code" s={22} /></i></div>
         {callout && top && (
-          <div className="callout" style={{ left: callout[0] + 18, top: callout[1] - 26 }}>
+          <div className="callout" style={{ left: callout[0] > (scene.current?.clientWidth ?? 9999) - 240 ? callout[0] - 18 - 222 : callout[0] + 18, top: callout[1] - 26 }}>
             <span className="dot" /><div><b>{fmtV(top.velocity_mm_yr)} mm/yr</b><br /><span style={{ color: "var(--ink-3)" }}>Pixel A/{top.pixel_id} · fastest reliable</span></div>
           </div>
         )}
