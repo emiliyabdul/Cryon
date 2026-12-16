@@ -1,0 +1,296 @@
+{
+ "cnn": {
+  "model_helps_A": {
+   "allowed": false,
+   "skill": -0.06245948638029941,
+   "ci95": [
+    -0.1681359582960828,
+    0.02853492295042411
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 26
+  },
+  "model_helps_B": {
+   "allowed": false,
+   "skill": 0.009157430233324715,
+   "ci95": [
+    -0.01261047399801885,
+    0.03153278599958935
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 25
+  },
+  "model_transfers": {
+   "allowed": true,
+   "e3_over_e2": 0.9951170873226214,
+   "ci95": [
+    0.9615546350964128,
+    1.0235064898926047
+   ]
+  },
+  "finetune_helps": {
+   "allowed": true,
+   "mae_reduction_mm": 0.1280154581774644,
+   "ci95": [
+    0.002408984504519385,
+    0.2603027995373778
+   ],
+   "vs": "E3"
+  },
+  "starting_from_A_helps": {
+   "allowed": false,
+   "mae_reduction_mm": -0.00551935507919854,
+   "ci95": [
+    -0.0856463933309681,
+    0.0695219288999065
+   ],
+   "vs": "E5"
+  },
+  "note": "Claims pool horizons 1-3. Intervals resample test blocks (1000x); with few test blocks they are rough. Not-allowed claims are 'not shown'."
+ },
+ "lstm": {
+  "model_helps_A": {
+   "allowed": true,
+   "skill": 0.039149835278074474,
+   "ci95": [
+    0.007196173478618811,
+    0.06679982231190099
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 26
+  },
+  "model_helps_B": {
+   "allowed": true,
+   "skill": 0.04172071331029925,
+   "ci95": [
+    0.022824166022344834,
+    0.06597160419294501
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 25
+  },
+  "model_transfers": {
+   "allowed": true,
+   "e3_over_e2": 1.0137237826804857,
+   "ci95": [
+    1.0065748689220755,
+    1.0250140234554816
+   ]
+  },
+  "finetune_helps": {
+   "allowed": false,
+   "mae_reduction_mm": 0.0011871309364268612,
+   "ci95": [
+    -0.0546998163608418,
+    0.08656635563680518
+   ],
+   "vs": "E3"
+  },
+  "starting_from_A_helps": {
+   "allowed": false,
+   "mae_reduction_mm": -0.12866874453555344,
+   "ci95": [
+    -0.17695265953638484,
+    -0.07592328743981568
+   ],
+   "vs": "E5"
+  },
+  "note": "Claims pool horizons 1-3. Intervals resample test blocks (1000x); with few test blocks they are rough. Not-allowed claims are 'not shown'."
+ },
+ "cnn_res": {
+  "model_helps_A": {
+   "allowed": false,
+   "skill": -3.4345311039629678e-09,
+   "ci95": [
+    -1.423364023922513e-07,
+    1.4503721514624862e-07
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 26
+  },
+  "model_helps_B": {
+   "allowed": true,
+   "skill": 0.03752015811490761,
+   "ci95": [
+    0.019008401044202917,
+    0.06105009929847887
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 25
+  },
+  "model_transfers": {
+   "allowed": true,
+   "e3_over_e2": 1.038982795218645,
+   "ci95": [
+    1.0199929413757352,
+    1.0674160965290271
+   ]
+  },
+  "finetune_helps": {
+   "allowed": true,
+   "mae_reduction_mm": 0.14730489924528545,
+   "ci95": [
+    0.03770884904021279,
+    0.31559758294981544
+   ],
+   "vs": "E3"
+  },
+  "starting_from_A_helps": {
+   "allowed": false,
+   "mae_reduction_mm": -0.010139345596454241,
+   "ci95": [
+    -0.01873405758349127,
+    -0.0007783904025960886
+   ],
+   "vs": "E5"
+  },
+  "note": "Claims pool horizons 1-3. Intervals resample test blocks (1000x); with few test blocks they are rough. Not-allowed claims are 'not shown'."
+ },
+ "lstm_res": {
+  "model_helps_A": {
+   "allowed": false,
+   "skill": -3.4345311039629678e-09,
+   "ci95": [
+    -1.423364023922513e-07,
+    1.4503721514624862e-07
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 26
+  },
+  "model_helps_B": {
+   "allowed": true,
+   "skill": 0.03605429508778035,
+   "ci95": [
+    0.012412194603192438,
+    0.06624127626498855
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 25
+  },
+  "model_transfers": {
+   "allowed": true,
+   "e3_over_e2": 1.0374028240049438,
+   "ci95": [
+    1.01343792382493,
+    1.072389267391309
+   ]
+  },
+  "finetune_helps": {
+   "allowed": true,
+   "mae_reduction_mm": 0.14866436466384148,
+   "ci95": [
+    0.0436613201222922,
+    0.3030770586409756
+   ],
+   "vs": "E3"
+  },
+  "starting_from_A_helps": {
+   "allowed": false,
+   "mae_reduction_mm": -0.0012173480792023739,
+   "ci95": [
+    -0.008209261950337842,
+    0.006267345243364296
+   ],
+   "vs": "E5"
+  },
+  "note": "Claims pool horizons 1-3. Intervals resample test blocks (1000x); with few test blocks they are rough. Not-allowed claims are 'not shown'."
+ },
+ "cnn_sp": {
+  "model_helps_A": {
+   "allowed": false,
+   "skill": -3.4345311039629678e-09,
+   "ci95": [
+    -1.423364023922513e-07,
+    1.4503721514624862e-07
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 26
+  },
+  "model_helps_B": {
+   "allowed": true,
+   "skill": 0.03813408566526455,
+   "ci95": [
+    0.01979060705967166,
+    0.06298911564722354
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 25
+  },
+  "model_transfers": {
+   "allowed": true,
+   "e3_over_e2": 1.0396459439515666,
+   "ci95": [
+    1.0203499604155133,
+    1.0691532943008495
+   ]
+  },
+  "finetune_helps": {
+   "allowed": true,
+   "mae_reduction_mm": 0.16218445436310347,
+   "ci95": [
+    0.03763970497673834,
+    0.3494967956274379
+   ],
+   "vs": "E3"
+  },
+  "starting_from_A_helps": {
+   "allowed": false,
+   "mae_reduction_mm": 0.000566147542133244,
+   "ci95": [
+    -0.0028095107082314772,
+    0.004362403106942181
+   ],
+   "vs": "E5"
+  },
+  "note": "Claims pool horizons 1-3. Intervals resample test blocks (1000x); with few test blocks they are rough. Not-allowed claims are 'not shown'."
+ },
+ "lstm_sp": {
+  "model_helps_A": {
+   "allowed": false,
+   "skill": -3.4345311039629678e-09,
+   "ci95": [
+    -1.423364023922513e-07,
+    1.4503721514624862e-07
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 26
+  },
+  "model_helps_B": {
+   "allowed": true,
+   "skill": 0.03238136456310181,
+   "ci95": [
+    0.010599691544443249,
+    0.061198911320142685
+   ],
+   "baseline": "mean",
+   "n_test_blocks": 25
+  },
+  "model_transfers": {
+   "allowed": true,
+   "e3_over_e2": 1.033465003505078,
+   "ci95": [
+    1.011610426243954,
+    1.067816954151127
+   ]
+  },
+  "finetune_helps": {
+   "allowed": true,
+   "mae_reduction_mm": 0.19422119837900542,
+   "ci95": [
+    0.08239909366695346,
+    0.35843330738612006
+   ],
+   "vs": "E3"
+  },
+  "starting_from_A_helps": {
+   "allowed": false,
+   "mae_reduction_mm": -0.007293540879104832,
+   "ci95": [
+    -0.018460492742402933,
+    0.0008454066927580772
+   ],
+   "vs": "E5"
+  },
+  "note": "Claims pool horizons 1-3. Intervals resample test blocks (1000x); with few test blocks they are rough. Not-allowed claims are 'not shown'."
+ }
+}

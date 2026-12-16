@@ -1,0 +1,62 @@
+{
+ "A": [
+  {
+   "step": "raw pixels",
+   "kept": 15158
+  },
+  {
+   "step": "not water",
+   "kept": 15158
+  },
+  {
+   "step": "missing <= 10% of dates",
+   "kept": 14366
+  },
+  {
+   "step": "quality >= 0.3874",
+   "kept": 10056
+  },
+  {
+   "step": "kept after buffer",
+   "kept": 8756
+  },
+  {
+   "step": "windows train/val/test",
+   "kept": {
+    "train": 463337,
+    "val": 25291,
+    "test": 17368
+   }
+  }
+ ],
+ "B": [
+  {
+   "step": "raw pixels",
+   "kept": 29365
+  },
+  {
+   "step": "not water",
+   "kept": 29365
+  },
+  {
+   "step": "missing <= 10% of dates",
+   "kept": 27825
+  },
+  {
+   "step": "quality >= 0.3874",
+   "kept": 20880
+  },
+  {
+   "step": "kept after buffer",
+   "kept": 18704
+  },
+  {
+   "step": "windows train/val/test",
+   "kept": {
+    "train": 1027251,
+    "val": 41825,
+    "test": 42926
+   }
+  }
+ ]
+}

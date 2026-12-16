@@ -1,0 +1,148 @@
+{
+ "run": "E5_cnn_res_s1",
+ "seed": 1,
+ "scale": 11.399399757385254,
+ "n_train": 81493,
+ "n_val": 6290,
+ "best_val_mae_mm": 7.0670084953308105,
+ "epochs": 7,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 7.375927925109863
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.24038848491241377,
+   "val_mae_mm": 7.068173408508301
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.2196123169135388,
+   "val_mae_mm": 7.0670084953308105
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.21615781366134654,
+   "val_mae_mm": 7.085562229156494
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.2149808750809261,
+   "val_mae_mm": 7.09170389175415
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.21421216346508445,
+   "val_mae_mm": 7.097639083862305
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.21354531305856558,
+   "val_mae_mm": 7.093062400817871
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.21317663904504242,
+   "val_mae_mm": 7.1051249504089355
+  }
+ ],
+ "seconds": 3.7,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "cnn",
+   "layers": 4,
+   "channels": 64,
+   "kernel": 3,
+   "dilations": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "dropout": 0.1,
+   "name": "cnn_res",
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E5",
+   "question": "Does starting from A help?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null,
+   "finetune": {
+    "frac": 0.1,
+    "fit_time_frac": 0.85
+   }
+  },
+  "seed": 1,
+  "name": "E5_cnn_res_s1"
+ }
+}

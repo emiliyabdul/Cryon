@@ -1,0 +1,151 @@
+{
+ "run": "E5_lstm_res_s0",
+ "seed": 0,
+ "scale": 11.399399757385254,
+ "n_train": 81493,
+ "n_val": 6290,
+ "best_val_mae_mm": 7.0635786056518555,
+ "epochs": 9,
+ "history": [
+  {
+   "epoch": 0,
+   "train_loss": null,
+   "val_mae_mm": 7.375927925109863
+  },
+  {
+   "epoch": 1,
+   "train_loss": 0.24973827177030375,
+   "val_mae_mm": 7.350541114807129
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.24278492683875327,
+   "val_mae_mm": 7.200377941131592
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.22304876773231852,
+   "val_mae_mm": 7.075092792510986
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.2193418939485348,
+   "val_mae_mm": 7.0635786056518555
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.21841000348174852,
+   "val_mae_mm": 7.08243989944458
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.2176133934068093,
+   "val_mae_mm": 7.085970401763916
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.21712716580901534,
+   "val_mae_mm": 7.084346771240234
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.21683120012221888,
+   "val_mae_mm": 7.0750579833984375
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.21644772224581446,
+   "val_mae_mm": 7.083771705627441
+  }
+ ],
+ "seconds": 5.0,
+ "config": {
+  "data": {
+   "step_days": 12,
+   "window": 30,
+   "horizons": [
+    1,
+    2,
+    3,
+    8,
+    15
+   ],
+   "main_horizons": [
+    1,
+    2,
+    3
+   ],
+   "n_features": 2,
+   "filter": {
+    "max_missing_frac": 0.1,
+    "quality_drop_frac": 0.3,
+    "max_filled_run": 3
+   },
+   "split": {
+    "block_km": 5,
+    "buffer_km": 1,
+    "block_fracs": [
+     0.6,
+     0.2,
+     0.2
+    ],
+    "time_fracs": [
+     0.7,
+     0.15,
+     0.15
+    ],
+    "seed": 42
+   },
+   "windows": {
+    "max_pixels_per_block": 500,
+    "seed": 42,
+    "neigh_inner_km": 1.5,
+    "neigh_outer_km": 6.0
+   },
+   "gate1": {
+    "min_train_windows": 500,
+    "min_blocks": 25,
+    "min_valid_pixels_per_block": 100
+   }
+  },
+  "train": {
+   "loss": "huber",
+   "huber_delta": 1.0,
+   "optimizer": "adamw",
+   "lr": 0.001,
+   "weight_decay": 0.0001,
+   "batch_size": 512,
+   "bf16": true,
+   "patience": 5,
+   "max_epochs": 50,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "max_pixels_per_block": 500
+  },
+  "model": {
+   "type": "lstm",
+   "layers": 2,
+   "hidden": 64,
+   "dropout": 0.1,
+   "name": "lstm_res",
+   "residual_k": 12,
+   "lr": 0.0001
+  },
+  "exp": {
+   "id": "E5",
+   "question": "Does starting from A help?",
+   "train_area": "B",
+   "test_area": "B",
+   "init_from": null,
+   "finetune": {
+    "frac": 0.1,
+    "fit_time_frac": 0.85
+   }
+  },
+  "seed": 0,
+  "name": "E5_lstm_res_s0"
+ }
+}
