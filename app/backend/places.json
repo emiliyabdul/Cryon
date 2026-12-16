@@ -1,0 +1,136 @@
+{
+ "A": {
+  "name": "Ganja – Mingachevir",
+  "full": "Ganja / Mingachevir / western Kura lowland",
+  "places": [
+   {
+    "name": "Ganja",
+    "lat": 40.6828,
+    "lon": 46.3606,
+    "kind": "city"
+   },
+   {
+    "name": "Mingachevir",
+    "lat": 40.7703,
+    "lon": 47.0496,
+    "kind": "city"
+   },
+   {
+    "name": "Yevlakh",
+    "lat": 40.6183,
+    "lon": 47.15,
+    "kind": "city"
+   },
+   {
+    "name": "Shamkir",
+    "lat": 40.8297,
+    "lon": 46.0178,
+    "kind": "town"
+   },
+   {
+    "name": "Tovuz",
+    "lat": 40.9925,
+    "lon": 45.6283,
+    "kind": "town"
+   },
+   {
+    "name": "Goranboy",
+    "lat": 40.61,
+    "lon": 46.79,
+    "kind": "town"
+   },
+   {
+    "name": "Mingachevir Reservoir",
+    "lat": 40.9,
+    "lon": 46.95,
+    "kind": "water"
+   }
+  ],
+  "poly": [
+   [
+    46.22,
+    40.75
+   ],
+   [
+    46.41,
+    40.79
+   ],
+   [
+    46.5,
+    40.71
+   ],
+   [
+    46.47,
+    40.6
+   ],
+   [
+    46.31,
+    40.57
+   ],
+   [
+    46.2,
+    40.64
+   ]
+  ],
+  "polyName": "Ganja"
+ },
+ "B": {
+  "name": "Nakhchivan",
+  "full": "Nakhchivan",
+  "places": [
+   {
+    "name": "Nakhchivan",
+    "lat": 39.2089,
+    "lon": 45.4122,
+    "kind": "city"
+   },
+   {
+    "name": "Sharur",
+    "lat": 39.5536,
+    "lon": 44.9846,
+    "kind": "town"
+   },
+   {
+    "name": "Julfa",
+    "lat": 38.9558,
+    "lon": 45.6308,
+    "kind": "town"
+   },
+   {
+    "name": "Ordubad",
+    "lat": 38.9081,
+    "lon": 46.0278,
+    "kind": "town"
+   },
+   {
+    "name": "Shahbuz",
+    "lat": 39.4083,
+    "lon": 45.5739,
+    "kind": "town"
+   }
+  ],
+  "poly": [
+   [
+    45.3,
+    39.28
+   ],
+   [
+    45.48,
+    39.3
+   ],
+   [
+    45.53,
+    39.2
+   ],
+   [
+    45.45,
+    39.12
+   ],
+   [
+    45.32,
+    39.14
+   ]
+  ],
+  "polyName": "Nakhchivan"
+ }
+}
